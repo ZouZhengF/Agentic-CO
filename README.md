@@ -115,4 +115,10 @@ Compare how systems decide which candidate to extend, which design action to tak
 | **TRACE** · 2026 preprint · Reference | Dynamic resource assignment | An agent uses execution logs to design diagnostic tools and inform reusable assignment heuristics. | [Paper](https://arxiv.org/html/2610.01887v1) |
 | **Large Language Model-Empowered Co-Evolutionary Model Merging for Neural Vehicle Routing Solvers** · Pending | Neural VRP solvers | The lab lists a co-evolutionary model-merging method and reports AAAI 2027. The LLM's decision and feedback are pending verification. | [Lab bibliography](https://github.com/OLLab-SYSU/FM4OR/blob/7a96090304db1f98b44461a289421f42d293783a/README.md#5-llm-as-coordinators-for-solving-workflow-organization) |
 
+## Benchmarks and Related Reading
 
+- **RoutBench** provides natural-language descriptions, instances, and feasibility checks for complex VRP variants. [Paper](https://arxiv.org/abs/2502.15359)
+- **CO-Bench** evaluates candidate algorithm implementations across combinatorial optimization tasks. [Paper](https://arxiv.org/abs/2504.04310) · [Code](https://github.com/sunnweiwei/CO-Bench)
+- **Vehicle Routing Problem Meets Large Language Models** motivates the role-based headings. A draws on the modeling role (§III), B brings together route reasoning and solver workflow orchestration (§§IV-B, V-A), and C develops automated heuristic design (§IV-A). [Xiu et al.](https://arxiv.org/html/2607.00604v1)
+- **Large Language Models for Combinatorial Optimization** gives the broader systematic review of LLM roles and evaluation in combinatorial optimization. [Da Ros et al.](https://doi.org/10.1145/3801961)
+- **Literature discovery**. [Awesome LLM4AAD](https://github.com/CIAM-Group/awesome-llm4aad) · [Foundation Models for Optimization and Reasoning](https://github.com/OLLab-SYSU/FM4OR)
