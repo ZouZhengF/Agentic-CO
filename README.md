@@ -1,6 +1,5 @@
-# Vehicle Routing Problems Meet Agentic AI: An Overview and Perspectives
+# LLM Agents for Vehicle Routing: An Overview and Perspectives
 
-A reading list on agentic AI for vehicle routing problems (VRPs), with a focus on how LLM agents use feedback to model problems, solve instances, and design solvers. The main examples use the capacitated vehicle routing problem (CVRP), with related variants identified in the tables.
 
 ## Contents
 
@@ -15,15 +14,7 @@ A reading list on agentic AI for vehicle routing problems (VRPs), with a focus o
   - [C2. Agent-Guided Search over Solver Programs](#c2-agent-guided-search-over-solver-programs)
 - [Benchmarks and Related Reading](#benchmarks-and-related-reading)
 
-## How to Read This List
 
-| Section | What is updated? | What is delivered? |
-| --- | --- | --- |
-| A | The representation of the optimization problem | A solver-ready model or an alternative formulation |
-| B | The route or the search decisions for the current instance | A route plan for that instance |
-| C | A heuristic, solver component, or design policy | A reusable rule or program for future runs |
-
-The tables identify the feedback and what it influences. **Baseline** marks a comparison method, **Reference** marks a related technique or validation resource, and **Pending** marks a tentative placement. A paper with several roles is listed under its main mechanism, with cross-links where relevant.
 
 ## A. Agents as Modelers
 
@@ -54,7 +45,6 @@ Start from an existing mathematical model. Propose a different formulation, chec
 | **FLARE** · NeurIPS 2026 · Reference | MILP reformulation verification with a TSP example | An agent uses Lean to verify a proposed formulation against a reference. This work covers the validation step. §§3–4, Appendices E–F. | [Paper](https://arxiv.org/html/2608.25220) · [Code](https://github.com/henryrobbins/flare) |
 | **AutoREM** · NeurIPS 2026 · Reference | Robust optimization | Experience from prior failures guides the generation of deterministic counterparts. | [Paper](https://arxiv.org/abs/2605.11813) |
 
-ReFrame provides CVRP evidence for rewriting representations during heuristic design. Its first transformation starts from a problem description. The A2-related step revises an existing transformation, checking mapped-back solutions on finite instances. Formal equivalence of the feasible sets and objectives remains a separate question. FormuEvo, FLARE, and *Improving Constraint Models with LLM Agents* provide TSP examples for solver-oriented reformulation or its validation.
 
 ## B. Agents as Instance Solvers
 
@@ -88,7 +78,6 @@ The LLM reads the search state of the current instance and influences which regi
 
 ## C. Agents as Solver Designers
 
-**B versus C.** DRAGON chooses which subproblem to improve in the current solution. *Revisiting Learning to Delegate* designs a reusable program that will make that choice on later instances. Both can run a subproblem solver and inspect route quality. They update different objects. [DRAGON](https://arxiv.org/html/2601.06502v2) · [Revisiting Learning to Delegate](https://arxiv.org/abs/2611.31090)
 
 ### C1. Automated Heuristic Component Design
 
@@ -126,10 +115,4 @@ Compare how systems decide which candidate to extend, which design action to tak
 | **TRACE** · 2026 preprint · Reference | Dynamic resource assignment | An agent uses execution logs to design diagnostic tools and inform reusable assignment heuristics. | [Paper](https://arxiv.org/html/2610.01887v1) |
 | **Large Language Model-Empowered Co-Evolutionary Model Merging for Neural Vehicle Routing Solvers** · Pending | Neural VRP solvers | The lab lists a co-evolutionary model-merging method and reports AAAI 2027. The LLM's decision and feedback are pending verification. | [Lab bibliography](https://github.com/OLLab-SYSU/FM4OR/blob/7a96090304db1f98b44461a289421f42d293783a/README.md#5-llm-as-coordinators-for-solving-workflow-organization) |
 
-## Benchmarks and Related Reading
 
-- **RoutBench** provides natural-language descriptions, instances, and feasibility checks for complex VRP variants. [Paper](https://arxiv.org/abs/2502.15359)
-- **CO-Bench** evaluates candidate algorithm implementations across combinatorial optimization tasks. [Paper](https://arxiv.org/abs/2504.04310) · [Code](https://github.com/sunnweiwei/CO-Bench)
-- **Vehicle Routing Problem Meets Large Language Models** motivates the role-based headings. A draws on the modeling role (§III), B brings together route reasoning and solver workflow orchestration (§§IV-B, V-A), and C develops automated heuristic design (§IV-A). [Xiu et al.](https://arxiv.org/html/2607.00604v1)
-- **Large Language Models for Combinatorial Optimization** gives the broader systematic review of LLM roles and evaluation in combinatorial optimization. [Da Ros et al.](https://doi.org/10.1145/3801961)
-- **Literature discovery**. [Awesome LLM4AAD](https://github.com/CIAM-Group/awesome-llm4aad) · [Foundation Models for Optimization and Reasoning](https://github.com/OLLab-SYSU/FM4OR)
