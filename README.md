@@ -1,13 +1,13 @@
 # LLM Agents for Vehicle Routing: An Overview and Perspectives
 
+
+
 ## Contents
 
 - [A. Agents as Modelers](#a-agents-as-modelers)
   - [A1. Problem Formulation](#a1-problem-formulation)
   - [A2. Model Reformulation](#a2-model-reformulation)
 - [B. Agents as Solvers](#b-agents-as-solvers)
-  - [B1. Route Generation and Repair](#b1-route-generation-and-repair)
-  - [B2. Problem Decomposition and Solver Control](#b2-problem-decomposition-and-solver-control)
 - [C. Agents as Heuristic Designers](#c-agents-as-heuristic-designers)
   - [C1. Heuristic Design with Evaluation Feedback](#c1-heuristic-design-with-evaluation-feedback)
   - [C2. Heuristic Design with Agent-Directed Experiments](#c2-heuristic-design-with-agent-directed-experiments)
@@ -26,15 +26,18 @@
 
 ## A. Agents as Modelers
 
+![Modeling workflow with separate feedback loops for problem formulation and model reformulation](figures/A-modeling-workflow.png)
+
+A1 checks whether a new model captures the VRP requirements. A2 checks solutions from a revised formulation against the original problem and measures solver performance.
+
 ### A1. Problem Formulation
 
-Translate requirements into variables, objectives, constraints, or solver-facing code. Execution errors and constraint-specific checks can guide revisions to the encoding. Updating the model to reflect a changed delivery requirement also belongs here.
+Translate requirements into variables, objectives, constraints, or solver-facing code. Execution errors and constraint-specific checks can guide revisions to the encoding. Updating the model to reflect a changed delivery requirement also belongs here. The description and constraint-encoding stages of [AFL](#b-agents-as-solvers) illustrate modeling within an end-to-end workflow.
 
 | Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
 | --- | --- | --- | --- | --- | --- |
 | **DRoC** · ICLR 2025 | Core | CVRP and rich VRP variants | Execution tracebacks and constraint documentation retrieved from solver resources. | The LLM router decides whether to debug or retrieve constraint examples. A generator revises the solver code. | [Paper](https://proceedings.iclr.cc/paper_files/paper/2025/file/73d6c3e4b214deebbbf8256e26d2cf45-Paper-Conference.pdf) |
 | **RLEA** · PPSN 2026 | Core | 48 VRP variants | Execution status, retrieved solver knowledge, and successful revisions stored in memory. | A Soft Q-learning planner selects refinement, retrieval, or memory reuse. The LLM executor decides how to implement the selected revision. | [Proceedings](https://doi.org/10.1007/978-3-032-36217-9_21) · [Full text](https://arxiv.org/html/2609.00859v1) |
-| **AFL** · ICLR 2026 | Core | CVRP and rich VRP variants | Judgment agents flag mismatches in descriptions or code. Execution errors provide further evidence. | LLM agents decide how to correct descriptions and solver code. A test-and-revision workflow checks the result. | [Paper](https://openreview.net/pdf?id=BMOgYw4EhQ) · [Code](https://github.com/ZHANG-NI/AFL) |
 | **Dynamic VRP Model Modification with a Chain of Experts** · *Journal of Computer Applications*, 2026 | Core | VRP model updates | Changes to objectives or constraints and validation results on candidate models. | Expert agents revise the encoding of the changed requirements and feed validated results back to the modeling knowledge base. | [Paper](https://www.joca.cn/CN/Y2026/V46/I11/3435) |
 | **OptiMind** · NeurIPS 2026 | Core | General optimization benchmarks that include CVRPTW | Gurobi statuses, logs, and objective values. Results are aggregated across problem types. | The LLM decides how to revise the candidate formulation after executing it. | [Paper](https://arxiv.org/html/2509.22979v3) · [Venue](https://neurips.cc/virtual/2026/poster/152943) |
 | **LangNCO** · 2026 preprint | Core | CVRP with additional natural-language constraints | Parsing, schema validation, or compilation errors for a generated constraint rule. | The LLM rewrites the constraint rule. The compiled rule supplies an action mask to the neural decoder, which generates the route. | [Full text](https://arxiv.org/html/2610.23190v1) |
@@ -58,52 +61,33 @@ ReFrame checks mapped-back solutions on evaluated instances. FLARE and SOVER ill
 
 ## B. Agents as Solvers
 
-### B1. Route Generation and Repair
+These papers evaluate instance solving on combinatorial vehicle routing problems, including CVRP and constrained VRP variants. During solving, the LLM uses instance, execution, or search feedback to revise a route, choose a subproblem or search setting, or repair the code used to solve the current instance.
 
-The LLM proposes a route or a concrete edit to the current route. A checker can return feasibility violations or cost information for the next attempt.
+![Instance-solving workflow showing how the LLM, solver, and route checker exchange decisions and feedback](figures/B-instance-solving-workflow.png)
+
+The two paths show actions that can occur within the same solve. The LLM can propose a concrete route change or direct a search tool to produce a candidate. Route checks and search diagnostics inform subsequent decisions.
+
+1. **Start with route correction.** MLLM-V shows the shortest feedback loop. A checker identifies customer-visit errors and the model edits the sequence.
+2. **Walk through a complete iteration with DRAGON.** The decomposer identifies which segments to reopen, the reconstructor proposes a new sequence, and the framework checks it before integration. A-DEC gives a related example earlier in the solve, where the agent chooses a decomposition and OR-Tools constructs the routes.
+3. **Show how the agent directs an existing solver with LLM-ALNS.** Explain how search diagnostics lead to parameter changes and how ALNS produces the actual route edits. HeurAgenix illustrates a different split of decision authority, with the LLM shortlisting heuristics and Monte Carlo rollouts deciding which one to execute.
+4. **Close with execution repair in AFL.** During solution derivation, agents diagnose a failure and revise code so the framework can solve the current instance. Section C turns to evaluating heuristics for reuse across instances.
 
 | Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
 | --- | --- | --- | --- | --- | --- |
 | **MLLM-V** · IEEE MCII 2025 | Core | CVRP | A route checker flags missing, repeated, or invalid customers. | The LLM revises the customer sequence. A separate procedure repairs capacity violations. | [Paper](https://arxiv.org/html/2403.01757v1) |
-| **DRAGON** · AAMAS 2026 | Core | Includes CVRP | The reconstructor receives localized route data, continuity constraints, and feedback on earlier infeasible attempts. | The LLM proposes a concrete local route. See B2 for the separate decision about which segment to reopen. | [Proceedings](https://ifaamas.org/Proceedings/aamas2026/pdfs/SBAY6258.pdf) · [Full text](https://arxiv.org/html/2601.06502v2) |
-| **Constraint-aware Path Planning from Natural Language Instructions Using Large Language Models** · 2026 preprint | Comparison | Small single- and multi-depot routing tasks | Structured checks flag missed locations or incorrect depots on known tasks. The framework also compares route costs. | The LLM rewrites the concrete route and can propose further candidates after reaching feasibility. | [Full text](https://arxiv.org/html/2603.19257v1) |
-| **LLMCoSolver** · NeurIPS 2025 | Comparison | Includes CVRP | Feasibility and objective signals are used in training. Decoding provides independently generated candidates for comparison. | The LLM directly generates a route. Candidate generation illustrates a direct-solving baseline. | [Paper](https://proceedings.neurips.cc/paper_files/paper/2025/file/f0c6c93e1dbff84daf6082fef7e1a094-Paper-Conference.pdf) |
-| **CoEKS** · ICLR 2026 | Comparison | Cross-task VRP | Constraint and task information condition neural routing policies. | A neural solver combines constraint-specialized experts to construct routes. | [Paper](https://proceedings.iclr.cc/paper_files/paper/2026/hash/4572bc2f514e627914cbe60d0398a2d1-Abstract-Conference.html) |
-| **Feasibility before Optimality: Feasibility-Aligned Policy Optimization for End-to-End LLM-Based Combinatorial Optimization** | Comparison (provisional) | Tasks pending full-text verification | The lab bibliography establishes an end-to-end CO topic. Inference-time feedback remains unverified. | Inference-time decision and revision behavior remain unverified. | [Lab bibliography](https://github.com/OLLab-SYSU/FM4OR/blob/7a96090304db1f98b44461a289421f42d293783a/README.md#4-llm-as-designer-for-heuristic-design-and-end-to-end-solution-reasoning) |
-
-### B2. Problem Decomposition and Solver Control
-
-The agent uses feedback to decide which part of the current instance to solve next or how to run the search. A downstream optimizer determines the specific route changes. In [DRAGON](https://arxiv.org/html/2601.06502v2), the decomposer selects the segment to reopen (B2), and the reconstructor proposes the updated sequence (B1).
-
-#### Decomposition and Reoptimization Scope
-
-| Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
-| --- | --- | --- | --- | --- | --- |
+| **DRAGON** · AAMAS 2026 | Core | Includes CVRP | The decomposer reads the current routes and instance data. The reconstructor also receives local continuity constraints and feedback on earlier infeasible attempts. | The decomposer chooses which segments to reopen. The reconstructor proposes a specific local route, which the framework checks before integration. | [Proceedings](https://ifaamas.org/Proceedings/aamas2026/pdfs/SBAY6258.pdf) · [Full text](https://arxiv.org/html/2601.06502v2) |
 | **A-DEC** · 2026 preprint | Core | Large-scale CVRP | Cluster compactness, demand–capacity balance, and resource utilization. | The LLM selects a partition, a split or rebalance tool and parameters, or stopping. OR-Tools solves the subinstances and refines the merged routes. | [Paper, §§3.2–3.3, §4.2](https://arxiv.org/html/2606.31820v1) |
-| **GeoDis-Act** · *Transactions in GIS*, 2026 | Comparison | Dynamic freight dispatch with trucks, trailers, and orders | Disruption reports, graph-tool observations, and a learned recommendation for local or global reoptimization. | The ReAct agent selects checks and uses the Graph Projector's recommendation to decide how to proceed. The dispatching environment validates and executes the changes. | [Paper, §§4.1–4.2](https://doi.org/10.1111/tgis.70447) |
-| **Learning to Segment (L2Seg)** · ICLR 2026 | Comparison | CVRP and VRPTW | The neural segment selector observes the incumbent route structure during search. | A trained model identifies stable segments. The solver aggregates them and searches the remaining parts. | [Paper, §§3–4](https://proceedings.iclr.cc/paper_files/paper/2026/file/f274af80a7a3aa9ed23ba6f7908470bc-Paper-Conference.pdf) |
-
-#### Heuristic Selection and Search Parameter Control
-
-| Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
-| --- | --- | --- | --- | --- | --- |
 | **LLM-ALNS** · *Systems*, 2026 | Core | Multi-depot CVRPTW | Every 50 iterations the solver reports progress, acceptance, operator effectiveness, feasibility, and the outcome of the last intervention. | The LLM proposes bounded changes to destroy size, operator weights, or temperature. ALNS chooses customers and insertions, evaluates routes, and returns the next summary. | [Paper, §§4.1–4.4, §5.1](https://www.mdpi.com/2079-8954/14/10/1200) |
 | **HeurAgenix** · 2025 preprint | Core | Includes CVRP | Current instance state and descriptions of available heuristics. | The LLM shortlists existing heuristics. Monte Carlo rollouts rank that shortlist and the program executes the best-scoring method. §3.1 contains a separate design loop. | [Paper, §3.2, Appendix F.2](https://arxiv.org/html/2506.15196v2) |
-| **Multi-Level Natural Language Interaction for Eliciting Implicit Preferences in Interactive Vehicle Routing** · AHFE 2026 | Comparison | Capacitated road cleaning on service arcs | Planner comments, current assignments, and performance metrics. | The LLM translates preferences into assignment probabilities and search guidance. The algorithm creates candidates and the planner selects the next incumbent. | [Paper](https://doi.org/10.54941/ahfe1007539) |
-| **COAgents** · 2026 preprint | Comparison | CVRP and VRPTW | A partial search graph records explored solutions and local moves. | Learned neural policies select nodes, moves, and jumps for local search. | [Paper, §4](https://arxiv.org/html/2605.20618v1) |
-| **LLM-Q-CVRPTW** · IEEE ITSC 2025 | Comparison | CVRPTW with road disruptions | Feedback from an exploration environment is used when training the routing policy. | The LLM guides exploration during training. A DQN selects routing actions at inference. | [Paper](https://arxiv.org/html/2505.06178v1) · [Proceedings](https://doi.org/10.1109/ITSC60802.2025.11423177) |
-
-#### Related Instance-Solving Workflows
-
-| Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
-| --- | --- | --- | --- | --- | --- |
-| **VERAS** · 2026 preprint | Comparison | ORAgentBench, including relief routing and compartmented fuel delivery | Witnessed violations, residuals, and verification coverage for an instance-specific program. | The coding agent chooses how to revise the solving program. The controller uses fixed rules to schedule repair, audit, and improvement. The trace includes a constructive alternative and a warm-started SCIP solve. | [Paper, §§3.2–3.4](https://arxiv.org/html/2610.24329v1) · [Relief-routing trace](https://github.com/holimario/VERAS/tree/main/veras/reports/benchmark-results/tasks/flood_relief_multimodal_routing) |
-| **Ask2Decide** · 2026 preprint | Comparison | Dial-a-ride and a task derived from Solomon R101 | Operator answers and acceptance or rejection of the proposed plan. The final benchmark score is held back. | The LLM decides which facts to ask for and how to revise the solver-backed plan. The main experiment uses a human-calibrated simulated operator. | [Full text](https://arxiv.org/html/2611.13015v1) |
-| **From Words to Routes** · 2024 preprint | Comparison | Single- and multi-vehicle TSP variants | Python execution errors and tests derived from the task constraints. | The LLM revises Python code for the current routing request. Executing that code outputs the task's route plan. | [Paper](https://arxiv.org/html/2403.10795v1) |
+| **AFL** · ICLR 2026 | Core | CVRP and rich VRP variants | During solution derivation, execution and feasibility errors trigger error analysis. The revision agent also receives code review feedback. | LLM agents diagnose the failure and decide how to revise the instance-solving code. The framework re-executes it to obtain a feasible route plan. | [Paper, §3.4 and Table 3](https://arxiv.org/html/2510.16701) · [Proceedings](https://openreview.net/pdf?id=BMOgYw4EhQ) · [Code](https://github.com/ZHANG-NI/AFL) |
 
 ## C. Agents as Heuristic Designers
 
-In B2, an agent can choose which subproblem to solve in the current instance. In C, it can design a reusable rule that will make that choice on future instances. [DRAGON](https://arxiv.org/html/2601.06502v2) and [Revisiting Learning to Delegate](https://arxiv.org/html/2611.31090v1) illustrate the two cases.
+An instance-solving agent can choose which subproblem to tackle in its current instance. A heuristic-design agent can build a reusable rule that makes this choice on future instances. [DRAGON](https://arxiv.org/html/2601.06502v2) and [Revisiting Learning to Delegate](https://arxiv.org/html/2611.31090v1) illustrate the two cases.
+
+![Heuristic design workflow showing candidate evaluation, agent-directed probes, and a separate loop for revising the design process](figures/C-heuristic-design-workflow.png)
+
+C1 uses feedback from candidate evaluations. C2 adds the option to request a targeted experiment. C3 updates the design workflow itself and evaluates it by running heuristic design again.
 
 ### C1. Heuristic Design with Evaluation Feedback
 
