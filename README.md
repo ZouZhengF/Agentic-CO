@@ -1,7 +1,5 @@
 # LLM Agents for Vehicle Routing: An Overview and Perspectives
 
-A reading list on how large language model (LLM) agents use feedback to model vehicle routing problems (VRPs), solve individual instances, and design reusable solvers. The main examples use the capacitated vehicle routing problem (CVRP), with related variants identified in the tables.
-
 ## Contents
 
 - [A. Agents as Modelers](#a-agents-as-modelers)
