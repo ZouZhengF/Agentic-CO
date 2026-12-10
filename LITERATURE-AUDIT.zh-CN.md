@@ -57,3 +57,28 @@ Albrecht 等的论文在 C 里还有一条复用求解器的实验记录，总�
 | **LM-GRASP** | 实际任务是置换流水车间排程。KP 是正文中用于解释可行性结构的例子。可作为实例内训练策略的比较线索。 [数据与实验设置](https://arxiv.org/html/2607.28135) |
 
 旧 VRP 版另外 11 篇仍可作为较窄范围的资料，包括 **AutoLR、DiSH、Dynamic VRP Model Modification with a Chain of Experts、Evo-B&B、EvoPH、Jolly-MILP、MILP-Evo、MLLM-V、PyVRP+、SOVER、TRACE**。本次的新增统计保留这一版本差异。
+
+## 2026-12-11 用途标签与候选复核
+
+README 的 `Use in review` 记录文献在小节中的用途。`Core` 对应可举证的本节机制，`Comparison` 对应具体对照点。待全文核查的条目集中列出，逐篇记录已知事实和待查问题。录用状态单独保留。
+
+### 升为 Core 的七篇
+
+| 章节 | 论文 | 核查结论 |
+|---|---|---|
+| A2 | **LLM-Guided Evolutionary Search for Constraint Model Reformulation** | 搜索策略挑选历史样本，LLM 用样本和求解表现重写模型。生成的解回原模型验证，在独立实例上比较求解耗时。 [算法 1、表 2](https://arxiv.org/html/2607.28268) |
+| B | **PALL** | Fig. 1 交代 LLM 根据实例搜索状态和近期动作奖励，从固定算子库选算子，再由子 MIP 完成修复。公开作者回复用同一个算子库比较 LLM 和 bandit，并列出 SC、MVC、MIS、MIKS。这个范围足以支持 B 的归类。OpenReview 全文未能读取。 [会议记录](https://neurips.cc/virtual/2026/poster/150513) · [原图转录页](https://lacuna.tiptreesystems.com/work/process-aware-lns-for-large-scale-milp) · [公开作者回复](https://acceptodds.com/papers/neurips2026-150513) |
+| C1 | **MECo** | 控制器用迁移差距选来源种群，LLM 读来源任务、父代代码和得分，决定如何改写或组合规则。留出的 VRP、FJSP 变体用于评估跨任务迁移。 [§§3.2–3.4、表 4](https://arxiv.org/html/2610.03316) |
+| C1 | **EPOCH** | 同一轮里教师反馈诊断，生成器据此重写方案。两批方案的执行结果还构成偏好训练对。这两处都用了反馈，直接支撑 C1 的是其中的诊断驱动修订。 [§§3.4–3.7](https://arxiv.org/html/2610.17379v1) |
+| C1 | **LLM4Branch** | 附录 D 给出包含历史候选表现和示例的提示词，LLM 据此生成新的分支规则。父代采样和数值参数拟合由算法承担。 [附录 D、表 1–2](https://arxiv.org/html/2605.10401) |
+| C1 | **MEoH-IDS** | Fig. 1 将洞见提炼和选取分开。LLM 从入选 Pareto 档案的程序中提炼新洞见，再根据提供的洞见写程序。UCB 负责选取洞见。Table 1 给出 TSP、CVRP 和 VRPTW 的代表性结果。OpenReview 全文未能读取，归类限定于公开图表所支持的机制。 [会议记录](https://neurips.cc/virtual/2026/poster/155553) · [原图表转录页](https://lacuna.tiptreesystems.com/work/insight-driven-search-a-framework-for-multi-objective) |
+| C3 | **MeLA** | LLM 根据历史性能、执行错误和推理痕迹改写后续生成用的提示词。论文报告了去掉提示词演化的对照，并给出改写实例。 [方法、消融与附录 A.2](https://arxiv.org/html/2507.20541v2) |
+
+### 转为具体对照与待查条目
+
+- **Complex Optimization Modeling** 转为 A1 对照。公开 Fig. 2 和 Table 1 已支持六角色建模和五组测试基准，反事实求解反馈用于构造训练样本。推理阶段公开材料支持技能检索和自检，尚缺外部执行结果触发在线重建模的证据。因此用它对照多角色分工和训练阶段的反馈。 [公开图表](https://lacuna.tiptreesystems.com/work/complex-optimization-modeling-via-multiagent-fine-tuning)
+- **PAEvo** 保留在待查表。Springer 可读摘要确认计划与程序协同演化，未披露具体基准和测评结果如何回给计划代理。查过出版页、DOI、题名和作者公开结果，这轮没有取到可读正文。 [Springer 章节](https://link.springer.com/chapter/10.1007/978-3-032-36217-9_20)
+- **TRACE-EA** 保留在待查表。公开作者回复已明确查询决策和消融设计，且报告了 TSP、CVRP、FJSP 的测试。OpenReview PDF 和 API 都返回访问验证。仍需查看修订稿附录 E 的逐步案例和完整消融表，核实具体诊断如何传入算子修改，以及各项比较的预算。 [公开作者回复](https://acceptodds.com/papers/iclr2027-14703)
+- **LSH** 从对照表移到待查表。IEEE 摘要足以确认它研究三类排程的自动启发式生成。题名、DOI 和作者公开结果尚未找到可读全文，缺的是提示词和评估回路，现阶段无法判定 LLM 是否收到评估反馈。 [IEEE 记录](https://ieeexplore.ieee.org/abstract/document/11358979)
+
+其他对照沿用已有分节。Ballad 对照模型调度，LaF-MCTS 对照树搜索控制，ERDR 对照适应度和筛选，CheckMate 对照固定验证器，CALM 与 From Search to Signal 对照生成器参数更新。这些条目各自提供明确的比较用途。
