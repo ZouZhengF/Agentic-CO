@@ -1,6 +1,5 @@
 # LLM Agents for Vehicle Routing: An Overview and Perspectives
 
-
 ## Contents
 
 - [A. Agents as Modelers](#a-agents-as-modelers)
@@ -21,6 +20,7 @@
 | Solver | A given instance and its current route or search state | A route plan for that instance |
 | Heuristic Designer | Candidate heuristics, solvers, or the workflow that designs them | A reusable heuristic, solver, or design workflow |
 
+**Core** denotes a main example for this review backed by VRP evidence. **Comparison** covers baselines, related mechanisms, and evidence from other tasks. **Comparison (provisional)** marks a bibliographic lead whose feedback or decision authority needs full-text confirmation. The tables identify what the system observes and who makes the next decision. A method spanning roles is listed where its mechanism is most useful to the discussion.
 
 ## A. Agents as Modelers
 
@@ -83,9 +83,11 @@ The two paths show actions that can occur within the same solve. The LLM can pro
 
 An instance-solving agent can choose which subproblem to tackle in its current instance. A heuristic-design agent can build a reusable rule that makes this choice on future instances. [DRAGON](https://arxiv.org/html/2601.06502v2) and [Revisiting Learning to Delegate](https://arxiv.org/html/2611.31090v1) illustrate the two cases.
 
-![Heuristic design workflow showing candidate evaluation, agent-directed probes, and a separate loop for revising the design process](figures/C-heuristic-design-workflow.png)
+![Agent feedback loop and three decision targets in heuristic design](figures/C-heuristic-design-workflow.png)
 
-Each core paper shows a design decision made by an LLM agent in response to feedback and reports results on VRP instances. C1 covers decisions about the next candidate or design strategy. C2 covers decisions to gather evidence through a tool or trial. C3 covers changes to the workflow used in later design runs.
+The upper panel shows how the harness supplies context, dispatches actions, and returns observations to the LLM agent. The lower panel compares decisions about the next candidate or search strategy (C1), which evidence to gather (C2), and which rules to revise for future design (C3). A method can illustrate more than one kind of decision.
+
+Core papers document a feedback-driven design decision by an LLM agent and report results on VRP instances.
 
 ### C1. Heuristic Design with Evaluation Feedback
 
