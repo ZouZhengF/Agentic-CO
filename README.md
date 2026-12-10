@@ -1,15 +1,17 @@
 # LLM Agents for Vehicle Routing: An Overview and Perspectives
 
+A reading list on how large language model (LLM) agents use feedback to model vehicle routing problems (VRPs), solve individual instances, and design reusable algorithms and solver components. The main examples cover capacitated VRP (CVRP) and related routing variants. Selected mixed-integer (linear) programming studies, abbreviated MIP and MILP, extend the discussion to general-purpose solvers.
+
 ## Contents
 
-- [A. Agents as Modelers](#a-agents-as-modelers)
+- [A. Agent as Modeler](#a-agent-as-modeler)
   - [A1. Problem Formulation](#a1-problem-formulation)
   - [A2. Model Reformulation](#a2-model-reformulation)
-- [B. Agents as Solvers](#b-agents-as-solvers)
-- [C. Agents as Heuristic Designers](#c-agents-as-heuristic-designers)
-  - [C1. Heuristic Design with Evaluation Feedback](#c1-heuristic-design-with-evaluation-feedback)
-  - [C2. Heuristic Design with Agent-Directed Experiments](#c2-heuristic-design-with-agent-directed-experiments)
-  - [C3. Heuristic Design with Evolving Workflows](#c3-heuristic-design-with-evolving-workflows)
+- [B. Agent as Optimizer](#b-agent-as-optimizer)
+- [C. Agent as Designer](#c-agent-as-designer)
+  - [C1. Planning and Memory](#c1-planning-and-memory)
+  - [C2. Tool Use](#c2-tool-use)
+  - [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution)
 - [Benchmarks and Related Reading](#benchmarks-and-related-reading)
 
 ## How to Read This List
@@ -17,20 +19,24 @@
 | Role | What the system works on | Output |
 | --- | --- | --- |
 | Modeler | The variables, constraints, objective, or representation of the problem | A solver-ready model or reformulation |
-| Solver | A given instance and its current route or search state | A route plan for that instance |
-| Heuristic Designer | Candidate heuristics, solvers, or the workflow that designs them | A reusable heuristic, solver, or design workflow |
+| Optimizer | A given instance and its current route or search state | A route, feasible solution, or tighter bound for that instance |
+| Designer | Candidate algorithms, solver components, or the workflow that designs them | A reusable rule, component, solver, or design workflow |
 
-**Core** denotes a main example for this review backed by VRP evidence. **Comparison** covers baselines, related mechanisms, and evidence from other tasks. **Comparison (provisional)** marks a bibliographic lead whose feedback or decision authority needs full-text confirmation. The tables identify what the system observes and who makes the next decision. A method spanning roles is listed where its mechanism is most useful to the discussion.
+![Overview of the modeler, optimizer, and designer roles and the output of each](ABC-agentic-vrp-overview.png)
 
-## A. Agents as Modelers
+**Core** denotes a main example backed by VRP evidence. **Core (MIP/MILP)** marks a representative method for general MIP or MILP. **Comparison** covers baselines and related mechanisms. **Candidate** marks a paper whose mechanism or scope still needs full-text confirmation. The tables identify what the system observes, which decision the LLM makes, and what the tools or solver execute.
 
-![Modeling workflow with separate feedback loops for problem formulation and model reformulation](figures/A-modeling-workflow.png)
+The main placement follows what the paper changes and evaluates. Code written during a solve belongs in B when its purpose is to improve the current instance. C covers work that develops an algorithm or component for reuse, or changes how later design work is carried out.
 
-A1 checks whether a new model captures the VRP requirements. A2 checks solutions from a revised formulation against the original problem and measures solver performance.
+## A. Agent as Modeler
+
+![Problem formulation and model reformulation, with feedback from solver, constraint, and equivalence checks](A-modeling-workflow.png)
+
+A1 checks whether a new model captures the VRP requirements. A2 checks whether a revised formulation preserves the original problem, using tests on mapped-back solutions or formal verification. Some A2 methods also measure the effect on solver performance.
 
 ### A1. Problem Formulation
 
-Translate requirements into variables, objectives, constraints, or solver-facing code. Execution errors and constraint-specific checks can guide revisions to the encoding. Updating the model to reflect a changed delivery requirement also belongs here. The description and constraint-encoding stages of [AFL](#b-agents-as-solvers) illustrate modeling within an end-to-end workflow.
+Translate requirements into variables, objectives, constraints, or solver-facing code. Execution errors and constraint-specific checks can guide revisions to the encoding. Updating the model to reflect a changed delivery requirement also belongs here. The description and constraint-encoding stages of AFL illustrate modeling within an end-to-end workflow. [AFL in B](#b-agent-as-optimizer)
 
 | Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
 | --- | --- | --- | --- | --- | --- |
@@ -51,17 +57,17 @@ Rewrite an existing model or transformation and check how the change affects sol
 | **ReFrame** · 2025 preprint, revised December 2026 | Core | CVRP and last-mile routing with time windows | Original-task solution quality and feasibility after mapping back, including a signal when improvement stalls. | The LLM revises the mappings to and from a transformed problem. Existing heuristics are run through the new mappings. CVRP example in Appendix C.3. | [December 2026 revision](https://arxiv.org/html/2505.20242v2) |
 | **FormuEvo** · EMNLP 2026 | Comparison | TSP and other mixed-integer optimization tasks | Candidate formulation validity and solver diagnostics, including relaxation and branching behavior. | The LLM proposes crossover, mutation, or repair of executable formulations. The evolutionary evaluator compares solver efficiency. | [Paper](https://aclanthology.org/2026.emnlp-main.221/) |
 | **Improving Constraint Models with LLM Agents** · ICTAI 2026 | Comparison | Constraint programming, including TSP | Candidate runtime and empirical validity checks that inject candidate solutions into the original CPMpy model. | The agent proposes alternative formulations and uses check results to diagnose and revise them. | [Paper](https://arxiv.org/html/2608.08127v2) |
-| **FLARE** · NeurIPS 2026 | Comparison | MILP equivalence with a TSP example | Lean proof state and verification outcomes for proposed equivalence claims. | The agent constructs or repairs a proof connecting a proposed formulation to a reference. Lean certifies the proof. | [Paper](https://arxiv.org/html/2608.25220) · [Code](https://github.com/henryrobbins/flare) |
+| **FLARE** · NeurIPS 2026 | Comparison | FormulationBench, with a TSP cutting-plane case | Lean proof states and diagnostics on candidate equivalence proofs. | The agent constructs or revises proofs that connect a supplied reformulation to the reference formulation. Lean checks the resulting certificate. | [Paper, §5 and Appendix C](https://arxiv.org/html/2608.25220) · [Code](https://github.com/henryrobbins/flare) |
 | **AutoREM** · NeurIPS 2026 | Comparison | Robust optimization | Feedback from prior failed attempts at deriving deterministic counterparts. | The LLM uses that experience to propose corrected reformulations. | [Paper](https://arxiv.org/abs/2605.11813) |
 | **SOVER** · 2026 preprint | Comparison | General nonlinear reformulation equivalence (NLEquiv-150) | Ambiguous or inconsistent proposed mappings trigger a targeted refinement. SMT subsequently checks feasibility and objective-order counterexamples. | The LLM proposes and refines variable and parameter mappings. The SMT verifier makes the certification decision. | [Paper, §4](https://arxiv.org/html/2609.00728v1) |
 
-ReFrame checks mapped-back solutions on evaluated instances. FLARE and SOVER illustrate how formal verification can supplement empirical checks.
+ReFrame checks mapped-back solutions on evaluated instances. FLARE and SOVER illustrate formal verification. FormuEvo pairs naturally with FLARE in this section because it supplies the complementary example of searching for a new formulation.
 
-## B. Agents as Solvers
+## B. Agent as Optimizer
 
-These papers evaluate instance solving on combinatorial vehicle routing problems, including CVRP and constrained VRP variants. During solving, the LLM uses instance, execution, or search feedback to revise a route, choose a subproblem or search setting, or repair the code used to solve the current instance.
+The agent uses execution or search feedback to solve a given VRP instance. It can propose a route edit, ask an existing solver to act on a subproblem, or write code suited to the instance. The solver executes numerical search and the checker tests feasibility and objective value.
 
-![Instance-solving workflow showing how the LLM, solver, and route checker exchange decisions and feedback](figures/B-instance-solving-workflow.png)
+![Instance-solving workflow showing the agent decision, solver execution, and feedback from the route checker](B-instance-solving-workflow.png)
 
 The two paths show actions that can occur within the same solve. The LLM can propose a concrete route change or direct a search tool to produce a candidate. Route checks and search diagnostics inform subsequent decisions.
 
@@ -79,25 +85,35 @@ The two paths show actions that can occur within the same solve. The LLM can pro
 | **HeurAgenix** · 2025 preprint | Core | Includes CVRP | Current instance state and descriptions of available heuristics. | The LLM shortlists existing heuristics. Monte Carlo rollouts rank that shortlist and the program executes the best-scoring method. §3.1 contains a separate design loop. | [Paper, §3.2, Appendix F.2](https://arxiv.org/html/2506.15196v2) |
 | **AFL** · ICLR 2026 | Core | CVRP and rich VRP variants | During solution derivation, execution and feasibility errors trigger error analysis. The revision agent also receives code review feedback. | LLM agents diagnose the failure and decide how to revise the instance-solving code. The framework re-executes it to obtain a feasible route plan. | [Paper, §3.4 and Table 3](https://arxiv.org/html/2510.16701) · [Proceedings](https://openreview.net/pdf?id=BMOgYw4EhQ) · [Code](https://github.com/ZHANG-NI/AFL) |
 
-## C. Agents as Heuristic Designers
+**MIP/MILP extensions and comparisons.** These studies illustrate solve-time design, repeated tuning, and configuration before solving. Their evaluation tasks are identified separately from the six VRP examples above.
 
-An instance-solving agent can choose which subproblem to tackle in its current instance. A heuristic-design agent can build a reusable rule that makes this choice on future instances. [DRAGON](https://arxiv.org/html/2601.06502v2) and [Revisiting Learning to Delegate](https://arxiv.org/html/2611.31090v1) illustrate the two cases.
+| Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
+| --- | --- | --- | --- | --- | --- |
+| **RIFT** · December 2026 preprint | Core (MIP/MILP) | MIPLIB 2017 Benchmark v2 | The current instance's solve status, primal and dual bounds, and results of the agent's own experiments. | The agent attempts reformulations, decompositions, or instance-specific code while a standard solver runs in parallel. A controller collects results for the current solve. | [Paper, §§2.1 and 3, and §6 on reuse](https://arxiv.org/html/2612.10892) |
+| **LLM4MIP** · 2026 preprint | Core (MIP/MILP) | 217 open MIPLIB instances, including a routing instance | Instance structure, best-known solutions, and results from solver experiments. | The agent decides how to exploit the instance structure, such as writing a primal heuristic, testing a reformulation, or deriving a bound. The verification process checks the result on the original problem. | [Paper, §§2–3](https://arxiv.org/html/2611.38194) · [Project](https://llm4mip.github.io/) |
+| **APEC** · 2026 preprint | Core (MIP/MILP) | Per-instance MIP tuning with COPT | The last run's diagnostic log and performance profile, plus results of earlier tuning attempts. | The agent proposes and revises parameter changes based on hypotheses about the bottleneck. Separate COPT runs test each configuration on the same instance. | [Paper](https://arxiv.org/html/2611.30670) |
+| **AutoMIP** · 2026 preprint, ICLR 2027 submission | Core (MIP/MILP) | MIPLIB and MINLPLib instances | Verified experiment outcomes and recorded branches of the algorithm tree. | The agent chooses which hypothesis to test or which experiment to continue for the current instance. The supplied skill organizes experimentation through an idea pool and an algorithm tree. | [Paper, §§3–4](https://arxiv.org/html/2609.39360) · [Public submission record](https://acceptodds.com/papers/iclr2027-49156) |
+| **PALL** · NeurIPS 2026 | Candidate | Large-scale MILP | The public materials describe search state, previous operator choices, and their rewards. | A fine-tuned LLM selects an existing operator online and LNS executes it for the current instance. The operator pool itself is evolved offline, which connects the paper to C. | [NeurIPS poster](https://neurips.cc/virtual/2026/poster/150513) · [Abstract and public reviews](https://acceptodds.com/papers/neurips2026-150513) |
+| **Nominate-then-Adjudicate** · IEEE BigData 2026 short paper, per authors | Comparison | Synthetic MIP families and Ecole instances | Static instance features, a compressed formulation, and memory distilled from past solver measurements. | A performance model shortlists existing SCIP configurations. The LLM picks one before solving in a single call, without running candidate configurations online. | [Paper, §IV and Algorithm 1](https://arxiv.org/html/2610.29391) · [Venue note](https://arxiv.org/abs/2610.29391) |
 
-![Agent feedback loop and three decision targets in heuristic design](figures/C-heuristic-design-workflow.png)
+## C. Agent as Designer
 
-The upper panel shows how the harness supplies context, dispatches actions, and returns observations to the LLM agent. The lower panel compares decisions about the next candidate or search strategy (C1), which evidence to gather (C2), and which rules to revise for future design (C3). A method can illustrate more than one kind of decision.
+An optimizer can choose which subproblem to tackle on the current instance. A designer can build a reusable subproblem-selection rule and test it on additional instances. DRAGON and Revisiting Learning to Delegate illustrate these two goals. C also covers components of exact solvers, such as branching policies and propagation plugins. [DRAGON](https://arxiv.org/html/2601.06502v2) · [Revisiting Learning to Delegate](https://arxiv.org/html/2611.31090v1)
 
-Core papers document a feedback-driven design decision by an LLM agent and report results on VRP instances.
+![Agent–environment loop for algorithm design, with separate rows for planning and memory, tool use, and skill and harness evolution](C-heuristic-design-workflow.png)
 
-### C1. Heuristic Design with Evaluation Feedback
+The upper panel shows how the harness passes observations to the LLM and executes the next action. In C1, planning and memory guide the next design. In C2, the agent chooses which evidence to obtain or which tool to run. In C3, feedback changes a skill or harness rule used by later design steps or runs. A paper can support more than one mechanism.
 
-SimpleEvol uses a fixed evaluation cycle and lets the LLM choose which design to try next from the history of attempts. PathWise and RefineEvo make the planning decision explicit through program derivations and adaptive operator selection. ReVEL and RouteRepair show how detailed feedback guides exploration or targeted repair. Revisiting Learning to Delegate and HeurEvo extend the discussion to reusable subproblem-selection rules and hybrid solvers.
+### C1. Planning and Memory
+
+Start with SimpleEvol's use of evaluation history, then use PathWise and RefineEvo to show how an agent chooses a derivation or search strategy. MEMOIR distinguishes memory within a design branch from knowledge shared across branches. ReVEL and RouteRepair show how the contents of that memory can inform exploration and targeted repairs.
 
 | Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
 | --- | --- | --- | --- | --- | --- |
 | **SimpleEvol** · NeurIPS 2026 | Core | Includes CVRP-ACO | Objective scores, runtime, errors, and a periodically compressed history of attempts. | The LLM decides the next heuristic idea and implementation. The framework evaluates each submitted candidate automatically. | [Paper, §4](https://arxiv.org/html/2609.37172v3) |
 | **PathWise** · ICML 2026 | Core | Includes CVRP-ACO | Candidate fitness, a graph of program derivations, and feedback from specialized critics. | The policy agent proposes parent programs and a derivation instruction. A separate agent implements it and the evaluator selects the best rollout. | [Paper](https://proceedings.mlr.press/v306/gungordu26a.html) · [Code](https://github.com/oguzhangungordu/PathWise) |
 | **RefineEvo** · ICML 2026 | Core | CVRP construction and CVRP-ACO | Population stagnation and diversity, operator validity and success rates, and retrieved positive and negative experiences. | The planner chooses a search mode and which evolutionary operations to apply. The system can revise operation prompts that stop working. | [Paper](https://proceedings.mlr.press/v306/wu26ap.html) · [Code](https://github.com/samwu-learn/RefineEvo) |
+| **MEMOIR** · 2026 preprint | Core | Periodic VRP and six other CO tasks | Branch-local execution traces and revision records, plus summaries of designs and failures from earlier branches. | The LLM uses local evidence to revise a solver. At branch termination, reflection distills lessons for subsequent branches. Memory ablations and held-out instances test the resulting solvers. | [Paper, §3, Fig. 3 and §4.3](https://arxiv.org/pdf/2605.17539) |
 | **Revisiting Learning to Delegate** · 2026 preprint | Core | Large-scale CVRP | Earlier hypotheses, validity outcomes, route-cost reductions, and per-instance diagnostics. | The LLM proposes the next design hypothesis and implements a reusable subproblem-selection rule. A fixed screening and validation protocol selects the final candidate. | [Paper, §3, Algorithm 2, Appendix C.1](https://arxiv.org/html/2611.31090v1) · [Code](https://github.com/MaxWangZY/revisiting-learning-to-delegate) |
 | **HeurEvo** · 2026 preprint | Core | Uniform and clustered CVRP, TSP, and other optimization tasks | Execution scores, progress within each island, and cross-island evidence about reusable components. | The LLM planner revises a candidate solver's component composition and budget allocation. The coder implements it. A bandit and a stagnation rule schedule the island and the plan review. | [Paper, §§3–4.1](https://arxiv.org/html/2609.36303v1) |
 | **ReVEL** · Findings of EMNLP 2026 | Core | TSP and bin packing, with CVRP-ACO at 20, 50, and 100 customers | Relative candidate scores, recurrent failures, and compressed revision history within behavior-based groups. | The LLM uses this history to choose between exploring a different mechanism and refining existing code. The framework determines the number of reflection rounds and checks the new candidates. | [Paper, §§3.2–3.3, Algorithm 1, Appendix D.4 and Table 14](https://aclanthology.org/2026.findings-emnlp.1030.pdf) |
@@ -105,10 +121,15 @@ SimpleEvol uses a fixed evaluation cycle and lets the LLM choose which design to
 | **PyVRP+** · AAMAS 2026 | Comparison | Components evolved on TSP and evaluated on CVRP and other VRP variants | Selected parent code, measured performance, and prior critiques. | The LLM diagnoses weaknesses, proposes a design hypothesis, and implements a revised HGS component. The framework supplies the parents and schedules evaluation. | [Paper, §4.2 and §6.5](https://arxiv.org/html/2604.07872v1) |
 | **CF-AHD** · 2026 preprint | Comparison | CVRP including CVRPLIB X, job-shop scheduling, and online bin packing | A prescribed counterfactual substitutes a reference choice at one construction step and reports the resulting route-cost change. | The LLM interprets the evidence and revises the scoring rule. The evaluation procedure chooses which counterfactuals to run. | [Paper, §§3.3–3.4 and Algorithm 1](https://arxiv.org/html/2612.11831v1) |
 | **DiSH** · 2026 preprint | Comparison | CVRPLIB Set X, TSP, and other CO tasks | Instance-level feasibility and execution outcomes, grouped into representative successes and failures. | The harness sets the revision scope and selects evidence with its sampling rules. The LLM revises the reusable solver within that scope. | [Paper, §§3.1–3.4, Table 1 and Appendix E.1](https://arxiv.org/html/2610.05221v1) |
+| **AutoLR** · 2026 preprint | Core (MIP/MILP) | Mixed-integer formulations, tested on new instances and sizes | Subproblem structure, solver logs, bound progress, and the feasibility of recovered solutions. | The LLM proposes which constraint families to dualize and designs primal recovery strategies. The workflow runs the numerical experiments and tests the selected design across instances. | [Paper, §§3–4](https://arxiv.org/html/2611.37386) |
+| **Evo-B&B** · 2026 preprint | Comparison | MILP benchmark families | SCIP runtime and node counts, search behavior, and design summaries transferred between islands. | The LLM writes a joint branching and node-selection policy from supplied parents and memory. The outer framework selects the operators and schedules evaluation. | [Paper, §3.2 and Appendix I](https://arxiv.org/html/2610.22861) |
+| **LLM4Branch** · ICML 2026 | Comparison | MILP benchmark families | End-to-end solver performance and candidate policies from a program archive. | The LLM writes an executable branching rule. The framework samples parents, evaluates the rule, and fits its numerical parameters through zeroth-order optimization. | [Proceedings and Appendix D.2](https://proceedings.mlr.press/v306/hou26d.html) · [Full text](https://arxiv.org/html/2605.10401) |
+| **MILP-Evo** · 2026 preprint | Comparison | MILP benchmark families | SCIP solve time, search statistics, and failures from candidate programs. | The LLM mutates or repairs reusable cut-selection and branching code. The framework manages the candidate archive and end-to-end evaluation. | [Paper](https://arxiv.org/html/2607.18252) |
+| **Jolly-MILP** · NeurIPS 2026 | Candidate | Public materials list nine MILP settings, including maritime inventory routing | Component analyzers report the effects of candidate presolving, cut-selection, and branching rules. | The public Fig. 1 shows a coordinator using those analyses to guide the next round of joint design. The full text is pending verification. | [NeurIPS poster](https://neurips.cc/virtual/2026/poster/153103) · [Public figure and methods](https://lacuna.tiptreesystems.com/work/from-walls-to-synergy-a-joint-llm-evolution) |
 
-### C2. Heuristic Design with Agent-Directed Experiments
+### C2. Tool Use
 
-The agent decides what evidence to gather or when to gather it. AHD Agent and AlgoEvo illustrate decisions to inspect or diagnose. OR-Agent lets the experimenter request more observations, ARES lets the theorist choose which mechanism to test, and EpicCO lets a coding agent run development trials on a complete CVRP solver.
+The agent decides what to inspect, which probe to run, or when to execute a candidate. AHD Agent and AlgoEvo illustrate active inspection. OR-Agent and ARES use experimental evidence to diagnose or isolate a mechanism. EpicCO and Agentic MIP Research show tool use when modifying a full CVRP solver or a SCIP plugin.
 
 | Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
 | --- | --- | --- | --- | --- | --- |
@@ -117,11 +138,13 @@ The agent decides what evidence to gather or when to gather it. AHD Agent and Al
 | **EpicCO** · 2026 preprint | Core | HGS-CVRP on CVRPLIB X, last-mile routing, and other CO tasks | Source code, island experiment history, a shared board, and results from development-instance trials. | The agent chooses a source-code modification and can build and test it before submission. An independent judge accepts or rejects it through matched tests. | [Paper, §§IV-A–IV-C, Table I](https://arxiv.org/html/2612.02477v1) |
 | **OR-Agent** · 2026 preprint | Core | CVRP-ACO, CVRP-POMO, CVRP-LEHD, and other OR tasks | Experiment scores, execution failures, timeouts, and reports from earlier attempts. | The Experiment Agent chooses code or parameter edits and can request callback changes to expose additional observations. The controller allocates trials and traverses the research tree. Table 1 evaluates the full system on CVRP. | [Paper, §§2.3–2.4 and Table 1](https://arxiv.org/html/2602.13769v4) |
 | **ARES** · *Swarm and Evolutionary Computation*, 2026 | Core | CVRP-ACO, including an expanded 24-instance set, and other tasks | Best and worst candidate code and scores, existing strategy notes, and validation reports from structural ablations and parameter scans. | The Theorist proposes which heuristic mechanism to isolate and uses the Critic's validation report to guide the next design. The framework schedules the validation stage. | [Paper, §§3.1–3.3, Fig. 1 and Tables 4–5](https://doi.org/10.1016/j.swevo.2026.102487) |
+| **Agentic MIP Research** · 2026 preprint | Core (MIP/MILP) | Synthetic test instances and MIPLIB 2017 | SCIP logs, errors, callback diagnostics, node counts, and performance against default SCIP. | The agent identifies constraint structure, implements detection and domain-propagation plugins, and uses test runs to decide what to fix or investigate. The harness builds and checks the plugins. | [Paper, §§3–5](https://arxiv.org/html/2605.09186) |
+| **TRACE-EA** · ICLR 2027 submission | Candidate | Public materials list bi- and tri-objective CVRP among the tasks | Trajectory queries reveal progress by search stage, operator, and region of the Pareto front. | The observer chooses tools and query arguments. Its diagnosis informs which operator to revise and how. The full text is pending verification. | [Submission](https://openreview.net/forum?id=jvrq9c1Y4a) · [Public reviews and author responses](https://acceptodds.com/papers/iclr2027-14703) |
 | **TRACE** · 2026 preprint | Comparison | Cloud and 5G resource assignment | Simulation-log excerpts and the results of running generated diagnostic programs. | The Reasoner chooses a hypothesis to investigate and the Coder implements the diagnostic or surrogate. The framework schedules these investigations. | [Paper, §§3.1–3.3, Fig. 3 and Appendix E](https://arxiv.org/html/2610.01887v1) |
 
-### C3. Heuristic Design with Evolving Workflows
+### C3. Skill and Harness Evolution
 
-The system revises reusable guidance or decision rules for future design. HEMO reruns operator design to evaluate harness revisions on bi-objective CVRP. AutoSECO evaluates skill revisions through fresh solver development on TSP and tests the retained skill on CVRP. Dream-COP, MeLA, and EvoPH give comparisons from TSP and other CO problems for changing executable search policy or reusable prompts.
+The system revises reusable guidance or harness rules for future design. AutoSECO evaluates skill revisions through fresh solver development on TSP and tests the retained skill on CVRP. HEMO reruns operator design to evaluate modifications to its harness on bi-objective CVRP. Dream-COP, MeLA, and EvoPH extend the discussion to executable design-search policies and reusable prompts.
 
 | Paper | Use in review | Evaluated tasks | Feedback | LLM decision and execution | Sources |
 | --- | --- | --- | --- | --- | --- |
@@ -133,11 +156,16 @@ The system revises reusable guidance or decision rules for future design. HEMO r
 
 **Also discussed in C2.** AlgoEvo consolidates recurring design patterns into reusable skills after a task ends. Its CVRP-to-CVRP-DR experiment tests transfer of accumulated experience. The CVRP-DR ablation separately removes the skill hub and the experience bank. [AlgoEvo, §§3.2–3.4, Table 4 and Appendix E.3](https://arxiv.org/html/2609.15820v1)
 
+**Skill transfer and fixed-harness comparisons.** LLM4MIP distills separate skills for improving feasible solutions and global bounds, then tests these skills on 20 unseen MIPLIB instances. Its main evaluation concerns instance solving, so the study appears in B. DiSH uses fixed harness rules to narrow the scope of solver revisions as feasibility improves. Its held-out CVRPLIB Set X results provide a comparison with HEMO's editable harness. [LLM4MIP, §§2.4 and 3.2](https://arxiv.org/html/2611.38194) · [DiSH, Fig. 2 and Appendix E.1](https://arxiv.org/pdf/2610.05221)
+
 ## Benchmarks and Related Reading
 
 - **RoutBench** provides natural-language descriptions, instances, and feasibility checks for complex VRP variants. [Paper](https://arxiv.org/abs/2502.15359)
 - **CO-Bench** evaluates candidate algorithm implementations across combinatorial optimization tasks. [Paper](https://arxiv.org/abs/2504.04310) · [Code](https://github.com/sunnweiwei/CO-Bench)
+- **DecompGym** checks whether an agent implements the requested Benders decomposition or column generation as well as whether the resulting solver produces a valid result. Its 81 instances include location routing with depot and route selection. [Paper, §§3–5 and Appendix A](https://arxiv.org/html/2610.38175)
+- **FrontierOR** · NeurIPS 2026. Evaluates solver programs for large-scale OR problems using feasibility, solution quality, and runtime. The development and held-out split tests whether revised solvers generalize. [Paper, §§4.2–4.3 and 5.2](https://arxiv.org/html/2605.25246)
+- **MIGAR** · AAAI 2027, per authors. A coding agent uses distribution discrepancies to edit a generator of MILP instances. The resulting instances can support solver training and evaluation. [Paper and venue note](https://arxiv.org/abs/2612.10684)
 - **Vehicle Routing Problem Meets Large Language Models** motivates the role-based headings. A draws on the modeling role (§III), B brings together route reasoning and solver workflow orchestration (§§IV-B, V-A), and C develops automated heuristic design (§IV-A). [Xiu et al.](https://arxiv.org/html/2607.00604v1)
 - **Large Language Models for Combinatorial Optimization** gives the broader systematic review of LLM roles and evaluation in combinatorial optimization. [Da Ros et al.](https://doi.org/10.1145/3801961)
 - **CALM and From Search to Signal** provide CVRP-ACO comparisons for training heuristic generators. CALM uses fitness rewards, and From Search to Signal studies rewards based on candidate retention and estimated reuse as a parent. [CALM](https://openreview.net/pdf?id=x6bG2Hoqdf) · [From Search to Signal](https://arxiv.org/html/2609.39383v2)
-- **Literature discovery**. [Awesome LLM4AAD](https://github.com/CIAM-Group/awesome-llm4aad) · [Foundation Models for Optimization and Reasoning](https://github.com/OLLab-SYSU/FM4OR)
+- **Literature discovery.** [Awesome LLM4AAD](https://github.com/CIAM-Group/awesome-llm4aad) · [Awesome Foundation Models for CO](https://github.com/ai4co/awesome-fm4co) · [Foundation Models for Optimization and Reasoning](https://github.com/OLLab-SYSU/FM4OR)
