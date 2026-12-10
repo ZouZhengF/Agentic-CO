@@ -1,6 +1,6 @@
 # LLM Agents for Vehicle Routing: An Overview and Perspectives
 
-A reading list on how large language model (LLM) agents use feedback to model vehicle routing problems (VRPs), solve individual instances, and design reusable algorithms and solver components. The main examples cover capacitated VRP (CVRP) and related routing variants. Selected mixed-integer (linear) programming studies, abbreviated MIP and MILP, extend the discussion to general-purpose solvers.
+
 
 ## Contents
 
@@ -22,7 +22,7 @@ A reading list on how large language model (LLM) agents use feedback to model ve
 | Optimizer | A given instance and its current route or search state | A route, feasible solution, or tighter bound for that instance |
 | Designer | Candidate algorithms, solver components, or the workflow that designs them | A reusable rule, component, solver, or design workflow |
 
-![Overview of the modeler, optimizer, and designer roles and the output of each](ABC-agentic-vrp-overview.png)
+![Overview of the modeler, optimizer, and designer roles and the output of each](figures/ABC-agentic-vrp-overview.png)
 
 **Core** denotes a main example backed by VRP evidence. **Core (MIP/MILP)** marks a representative method for general MIP or MILP. **Comparison** covers baselines and related mechanisms. **Candidate** marks a paper whose mechanism or scope still needs full-text confirmation. The tables identify what the system observes, which decision the LLM makes, and what the tools or solver execute.
 
@@ -30,7 +30,7 @@ The main placement follows what the paper changes and evaluates. Code written du
 
 ## A. Agent as Modeler
 
-![Problem formulation and model reformulation, with feedback from solver, constraint, and equivalence checks](A-modeling-workflow.png)
+![Problem formulation and model reformulation, with feedback from solver, constraint, and equivalence checks](figures/A-modeling-workflow.png)
 
 A1 checks whether a new model captures the VRP requirements. A2 checks whether a revised formulation preserves the original problem, using tests on mapped-back solutions or formal verification. Some A2 methods also measure the effect on solver performance.
 
@@ -67,7 +67,7 @@ ReFrame checks mapped-back solutions on evaluated instances. FLARE and SOVER ill
 
 The agent uses execution or search feedback to solve a given VRP instance. It can propose a route edit, ask an existing solver to act on a subproblem, or write code suited to the instance. The solver executes numerical search and the checker tests feasibility and objective value.
 
-![Instance-solving workflow showing the agent decision, solver execution, and feedback from the route checker](B-instance-solving-workflow.png)
+![Instance-solving workflow showing the agent decision, solver execution, and feedback from the route checker](figures/B-instance-solving-workflow.png)
 
 The two paths show actions that can occur within the same solve. The LLM can propose a concrete route change or direct a search tool to produce a candidate. Route checks and search diagnostics inform subsequent decisions.
 
@@ -100,7 +100,7 @@ The two paths show actions that can occur within the same solve. The LLM can pro
 
 An optimizer can choose which subproblem to tackle on the current instance. A designer can build a reusable subproblem-selection rule and test it on additional instances. DRAGON and Revisiting Learning to Delegate illustrate these two goals. C also covers components of exact solvers, such as branching policies and propagation plugins. [DRAGON](https://arxiv.org/html/2601.06502v2) · [Revisiting Learning to Delegate](https://arxiv.org/html/2611.31090v1)
 
-![Agent–environment loop for algorithm design, with separate rows for planning and memory, tool use, and skill and harness evolution](C-heuristic-design-workflow.png)
+![Agent–environment loop for algorithm design, with separate rows for planning and memory, tool use, and skill and harness evolution](figures/C-heuristic-design-workflow.png)
 
 The upper panel shows how the harness passes observations to the LLM and executes the next action. In C1, planning and memory guide the next design. In C2, the agent chooses which evidence to obtain or which tool to run. In C3, feedback changes a skill or harness rule used by later design steps or runs. A paper can support more than one mechanism.
 
