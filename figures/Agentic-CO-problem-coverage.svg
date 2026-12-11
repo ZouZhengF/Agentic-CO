@@ -258,9 +258,6 @@ z
     <text style="fill: #42596b; font: 15px 'DejaVu Sans'" transform="translate(233.402344 327.562554)">for Combinatorial</text>
     <text style="fill: #42596b; font: 15px 'DejaVu Sans'" transform="translate(250.823438 344.587225)">Optimization</text>
    </g>
-   <g id="text_13">
-    <text style="fill: #42596b; font: 11px 'DejaVu Sans'; text-anchor: middle" x="298.8" y="582.210448" transform="rotate(-0 298.8 582.210448)">Selected MIP/MILP tasks are from PALL. RIFT evaluates MIPLIB 2017.</text>
-   </g>
    <g id="patch_19">
     <path d="M 105.556645 156.237789 
 Q 106.294205 155.204501 106.239167 154.485643 
