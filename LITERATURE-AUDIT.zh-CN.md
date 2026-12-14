@@ -127,7 +127,7 @@ AAAI 2027 未取得完整官方论文清单，补查范围限于可公开检索�
 
 | 位置 | 论文与证据 |
 |---|---|
-| [B1 · Planning and Memory](README.md#b1-planning-and-memory) | DRAGON、TASA、ReflecSched、A-DEC、PALL、LLM-ALNS。依据当前解、分解状态、模拟轨迹或历史动作收益决定下一步。 |
+| [B1 · Planning and Search](README.md#b1-planning-and-search) | DRAGON、TASA、ReflecSched、A-DEC、PALL、LLM-ALNS。依据当前解、分解状态、模拟轨迹或历史动作收益决定下一步。 |
 | [B2 · Tool Use](README.md#b2-tool-use) | RIFT、Albrecht 等的 mode A、AutoMIP、LLM4MIP。依据实验结果决定如何继续调用工具、修改程序或调整求解方案。AutoMIP 的实验树由框架管理。RIFT 对全局界的在线检查只确认支持材料非空。 |
 | [求解对照](README.md#instance-solving-comparisons) | AFL、HeurAgenix、LLM4EO 转入流程对照。APEC、LDST、GRIMIP 转入配置对照。保留 Know the Ropes、TRAIL-LNS、Nominate-then-Adjudicate，并补入 IJCAI 2026 的割平面研究。 |
 
@@ -137,3 +137,19 @@ B 和 C 共享能力名称。B 按当前实例的解或界验收，C 按可复�
 - [ReflecSched §§5.2–5.3、图 6](https://arxiv.org/pdf/2508.01724v3#page=9) 将动态事件触发的模拟反思与日常派工分开。链接为 2026 年修订稿，日期按 [arXiv v1](https://arxiv.org/abs/2508.01724v1) 记为 2025-08。
 - [割平面研究 §4.2](https://ijcai.org/proceedings/2026/0736.pdf#page=5) 的式 (6) 说明实际运行时在策略库中选择规则。按[论文集 BibTeX](https://ijcai.org/proceedings/2026/bibtex/736) 记录 2026-08。
 - [PALL 全文 §3.4、图 3](https://lacuna.tiptreesystems.com/pdf/art_7fe29afb47c06f98b4b9543edec6d81b) 已复核在线动作与回报历史。按 §4.1 和附录，MIKS 指多维背包（Multidimensional Knapsack）。以 [NeurIPS 项目页](https://neurips.cc/virtual/2026/poster/150513) 核实会议信息。正式出版日期和 arXiv 首版日期均未确认，日期留作“—”。
+
+<a id="a-review"></a>
+
+## 2026-12-14 · 建模补检与三章分类调整
+
+按产物确定角色，按反馈改变了哪项决策组织小节。建模、重建模和需求变更仍作为任务属性。A 的 22 篇旧文献全部保留，原核心 16 篇中 10 篇留在主表，6 篇转入[建模对照](README.md#modeling-comparisons)。补入 4 篇主表论文和 1 篇对照。全库从 86 增至 91 篇。
+
+| 位置 | 本轮增加的正文证据 |
+|---|---|
+| [A2](README.md#a2-verification-and-reflection) | [Opt-Verifier §§4.2–4.4](https://arxiv.org/html/2605.29556v1) 从解和模型结构两侧给出评语。[MIRROR §3.2](https://arxiv.org/html/2602.03318) 根据执行错误与历史修订提示先修数学模型，再修代码。两者都含通用 OR 实验，不能把汇总成绩当成单项 CO 成绩。 |
+| [A3](README.md#a3-memory-and-skill-evolution) | [Agora-Opt §§3.1–3.3](https://arxiv.org/html/2604.25847) 复用解题、调试与争议记录。[MAPLE §3 图 3](https://arxiv.org/html/2609.11636) 根据历史计划和新需求修改声明或评估逻辑。只计入模型更新，历史绑定由运行程序执行，不将其视为技能演化。 |
+| 对照 | [人机协同建模 §3.2](https://arxiv.org/html/2612.14832) 由专家接手多次修订仍不合格的模型。另查 [EfficientOpt §3](https://arxiv.org/html/2609.38884)，主要用于基准构建和效率评估，未单列为主例。 |
+
+A1、A2、A3 分别为 4、6、5 行。RLEA 在 A1 讲规划器选动作，在 A3 讲经验如何影响修改，去重后为 14 篇。OptiMind、OptiAgent、VERAS、LangNCO、LLM-Guided Evolutionary Search 和 ReFrame 的对照理由逐条列在 README。混合基准与明确的离散任务分列标注。A1 的调度编程案例体现工具辅助建模，未据此推断其能独立规划全部阶段。
+
+B1 改为 Planning and Search，B2 保留 Tool Use。C1 改为 Planning and Reflection，MEMOIR 移至 C3。C3 改为 Memory and Self-Evolution，补充 SimpleEvol 和 RefineEvo 的记忆证据。C2 与 C4 保留。C1 至 C4 共 8、6、7、9 行，去重 23 篇。检索限公开可核查材料，未取得完整正文的旧条目继续标明证据限制。

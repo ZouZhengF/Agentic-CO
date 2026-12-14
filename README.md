@@ -1,6 +1,6 @@
 # LLM Agents for Combinatorial Optimization: A Brief Survey
 
-This reading list covers LLM agents that formulate optimization models, solve individual instances, or design reusable algorithms. The **86 distinct papers** include method studies, related work, evaluations, and papers awaiting full-text checks. A paper counts once even when it illustrates several mechanisms. Section A was reviewed on 11 December 2026. Sections B and C were updated on 14 December 2026.
+This reading list covers LLM agents that formulate optimization models, solve individual instances, or design reusable algorithms. The **91 distinct papers** include method studies, related work, evaluations, and papers awaiting full-text checks. A paper counts once even when it illustrates several mechanisms. All three sections were updated on 14 December 2026.
 
 The task map shows representative benchmarks across routing, scheduling, packing and knapsack, and MIP/MILP. A task can appear in several roles. For example, generating constraints for a CVRP model belongs to A, improving a route for the current CVRP instance belongs to B, and evolving an operator for future CVRP instances belongs to C.
 
@@ -9,22 +9,21 @@ The task map shows representative benchmarks across routing, scheduling, packing
 ## Contents
 
 - [A. Agent as Modeler](#a-agent-as-modeler) · [B. Agent as Optimizer](#b-agent-as-optimizer) · [C. Agent as Designer](#c-agent-as-designer)
-- [A1. Problem Formulation](#a1-problem-formulation) · [A2. Model Reformulation](#a2-model-reformulation)
-- [B1. Planning and Memory](#b1-planning-and-memory) · [B2. Tool Use](#b2-tool-use) · [Instance-solving comparisons](#instance-solving-comparisons)
-- [C1. Planning and Memory](#c1-planning-and-memory) · [C2. Tool Use](#c2-tool-use) · [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution) · [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration)
+- [A1. Planning and Model Construction](#a1-planning-and-model-construction) · [A2. Verification and Reflection](#a2-verification-and-reflection) · [A3. Memory and Skill Evolution](#a3-memory-and-skill-evolution) · [Modeling comparisons](#modeling-comparisons)
+- [B1. Planning and Search](#b1-planning-and-search) · [B2. Tool Use](#b2-tool-use) · [Instance-solving comparisons](#instance-solving-comparisons)
+- [C1. Planning and Reflection](#c1-planning-and-reflection) · [C2. Tool Use](#c2-tool-use) · [C3. Memory and Self-Evolution](#c3-memory-and-self-evolution) · [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration)
 - [Task coverage](#task-coverage) · [Benchmarks and evidence boundaries](#benchmarks-and-evidence-boundaries) · [Venue checks](#venue-checks)
 - [Related LLM-Based Algorithm Design Methods](#related-llm-based-algorithm-design-methods) · [Coding agent evaluations](#coding-agent-evaluations) · [Pending full-text checks](#pending-full-text-checks) · [Source audit and changes](#source-audit-and-changes)
 
 ## How to Read This List
 
-Start with the output. The modeler produces a formulation, the optimizer solves the current instance, and the designer creates a reusable method. Within B and C, the same capabilities can serve different goals. The third column identifies what the agent observes and what it decides.
+Start with the output. The modeler produces a formulation, the optimizer solves the current instance, and the designer creates a reusable method. The same capability can support several roles. Planning determines what to build in A1, where to search in B1 and how to change an algorithm in C1. The third column identifies what the agent observes and what it decides.
 
-In the B and C tables, **Problem** lists representative tasks. **Date** links to the publication date in the proceedings or publisher record. If that date is unavailable, we use the first arXiv submission date and mark this fallback for conference papers. A year alone means only the year was verified. A dash means neither date was confirmed. Paper links can point to a later version.
+In the paper tables, **Problem** lists representative tasks. **Date** links to the publication date in the proceedings or publisher record. If that date is unavailable, we use the first arXiv submission date and mark this fallback for conference papers. A year alone means only the year was verified. A dash means neither date was confirmed. Paper links can point to a later version.
 
-Section A uses two labels in the `Use in review` column.
+**Capabilities can overlap.** Planning sets the next action. Reflection interprets feedback. Memory retrieves earlier evidence. Tool use obtains new observations or runs an experiment. Self-evolution updates reusable skills or control policies. Collaboration lets one agent change another’s decision. A paper may appear under multiple headings when each entry explains a different decision.
 
-- **Core** papers provide a documented example of the mechanism discussed in the section. Each entry identifies the feedback, a decision made by the LLM, and an evaluation of the resulting workflow. Several papers can share a role while illustrating different decisions or feedback sources.
-- **Comparison** papers clarify a specific boundary, such as fixed workflow control, solver verification, or model training. The relevance of each comparison is stated in its row.
+**Selection.** Main tables identify an observation, a decision by an LLM or agent and the resulting change. Comparison tables document narrower mechanisms, external controllers and evidence limits.
 
 The [pending full-text checks](#pending-full-text-checks) identify what still needs verification. These records count toward the reading list.
 
@@ -32,60 +31,68 @@ For studies with several workflows, classify each experiment by its output. In [
 
 ## A. Agent as Modeler
 
-![Two modeler workflows with parallel rows for problem formulation and model reformulation](figures/A-modeling-workflow.png)
+**The agent builds or changes the model a solver receives.** Formulation starts with requirements or data. Reformulation starts with an existing model and seeks a better representation of the same problem. A change in requirements calls for a model update. All three tasks can involve planning, verification and memory.
 
-**A1 starts from requirements or data.** PEARL illustrates how the agent can execute a partial formulation, inspect solver diagnostics, and decide how to revise it. **A2 starts from an existing model or formulation.** FormuEvo illustrates how the agent uses solver behavior to find a more efficient representation. For both, record whether validation uses execution, constraint probes, or a formal equivalence check. [PEARL §3](https://arxiv.org/html/2607.18256v2) · [FormuEvo §§3.2–3.4](https://aclanthology.org/2026.emnlp-main.221.pdf) · [FLARE §5](https://arxiv.org/html/2608.25220)
+![Three modeling decisions shown with feedback from partial execution, model checks and past experience](figures/A-modeling-workflow.png)
 
-### A1. Problem Formulation
+[Vector figure](figures/A-modeling-workflow.svg) · [Modeling comparisons](#modeling-comparisons)
 
-| Paper and status | Use in review | Evaluated tasks | Feedback and LLM decision | Source |
+The tables cover **14 distinct papers**. RLEA illustrates two decisions. Mixed OR benchmarks include several problem types, so their aggregate scores do not establish performance on a specific discrete task.
+
+### A1. Planning and Model Construction
+
+Which part of the formulation should the agent build, test or look up next? A tool call is relevant here when it changes how the agent constructs the model.
+
+| Paper | Problem | Planning and model construction | Venue | Date |
 |---|---|---|---|---|
-| **PEARL** · NeurIPS 2026 | Core | Natural-language optimization modeling benchmarks, including mixed-integer models | Partial Python execution and solver diagnostics inform when to test an unfinished model, what to revise, and when to return it. | [§3, Fig. 2 and §4.2](https://arxiv.org/html/2607.18256v2) · [NeurIPS](https://neurips.cc/virtual/2026/poster/152032) |
-| **OptiMind** · NeurIPS 2026 | Core | Mixed optimization modeling benchmarks, with a CVRPTW example | The LLM uses solver statuses, errors, or objective values to revise its formulation and implementation. Headline results aggregate across problem types. | [Paper](https://arxiv.org/html/2509.22979v3) · [NeurIPS](https://neurips.cc/virtual/2026/poster/152943) |
-| **NEMO** · ICML 2026 | Core | Mixed optimization modeling and industrial scheduling use cases | A coding agent revises the optimizer using execution feedback and results from a separately implemented simulator. The simulator and optimizer share an upstream structured description, which limits what their agreement establishes. | [§§3.5–3.7, Tables 1–3](https://arxiv.org/html/2601.21372) · [PMLR](https://proceedings.mlr.press/v306/song26z.html) |
-| **OptMaster** · ICML 2026 | Core | General optimization modeling benchmarks. The paper also evaluates reusable heuristic design separately. | The LLM reuses candidate solutions, verifier outputs, and prior debugging context to revise executable formulations. The DAG controller samples parents and allocates the search. | [§§3.2–3.3, §4.2.2 and Algorithm 1](https://raw.githubusercontent.com/mlresearch/v306/main/assets/lin26i/lin26i.pdf) · [PMLR](https://proceedings.mlr.press/v306/lin26i.html) |
-| **DRoC** · ICLR 2025 | Core | CVRP and rich VRP variants | The LLM router sees an execution error and chooses debugging or retrieval. The generator revises constraint-handling code using the traceback or retrieved documentation. | [Paper](https://proceedings.iclr.cc/paper_files/paper/2025/file/73d6c3e4b214deebbbf8256e26d2cf45-Paper-Conference.pdf) |
-| **RLEA** · PPSN 2026 | Core | 48 VRP variants | The learned planner chooses refinement, retrieval, or memory reuse from execution outcomes and history. The LLM executor decides how to revise the implementation. | [Full text](https://arxiv.org/html/2609.00859v1) · [Proceedings](https://doi.org/10.1007/978-3-032-36217-9_21) |
-| **Agentic AI-Assisted Modeling for Production Scheduling** · 2026 preprint | Core | JSSP, FJSP, flow shop and warehouse scheduling cases | Coding agents use CP Optimizer documentation retrieved through MCP and execution traces to implement and revise models. Expert assessment checks formulation and execution against a direct-LLM baseline. | [§§3–4 and Table 7](https://arxiv.org/html/2610.10184) |
-| **OptiSkill** · EMNLP 2026 | Core | Mixed OR benchmarks, with a TSP case study | Result and verification feedback prompt the LLM to revise the model. Successful revisions also supply reusable entries for the modeling SkillBank. The system governs skill admission and regression checks. | [§§2.2–2.3, Appendix C.1 and Fig. 5](https://aclanthology.org/2026.emnlp-main.1316.pdf) |
-| **OptiAgent** · 2026 preprint | Core | Four benchmark suites spanning LP, MILP and nonlinear models | Feedback about interpretation, mathematical structure, or code execution routes back to the relevant agent, which revises its artifact. The framework specifies these return paths. | [§§2–3, especially §3.4.2](https://arxiv.org/html/2607.05346) |
-| **ORSMT** · 2026 preprint | Core | Twelve optimization-modeling benchmarks, limited to supported affine rational relations for formal checks | SMT counterexamples localize disagreement among source requirements, written math, and runnable code. A revision LLM can edit the source artifact, and the verifier checks the revised result. The framework can also reconstruct an artifact directly. | [§4, Fig. 1, §5 and Appendices B.4, D.3](https://arxiv.org/html/2610.29145) |
-| **VERAS** · 2026 preprint | Core | ORAgentBench, mixed OR tasks | Candidate execution, structural checks and residual violations guide the coding LLM's revisions to the current program. The recovery and acceptance rules are fixed. Modeling edits belong here and direct search improvements for an instance connect to B. | [§§3.1–3.4, Fig. 2, §5](https://arxiv.org/html/2610.24329v1) |
-| **LangNCO** · 2026 preprint | Core | CVRP with additional natural-language constraints | Parsing, schema validation or compilation failures prompt the LLM to revise a constraint rule. The compiled constraint supplies an action mask to a neural route decoder. | [Paper](https://arxiv.org/html/2610.23190v1) |
-| **Self-Guided LLM Reasoning for Error Diagnosis** · 2026 preprint | Comparison | VRP variants and bin-packing input checks | The LLM revises diagnostic code after execution errors and interprets its reports to correct an instance specification. Use this to compare input auditing with formulation of variables, objectives, and constraints. | [§§4.2–4.3, Tables 2 and 5](https://arxiv.org/html/2610.21393) |
-| **VRPCoder and VRPBench** · Findings of EMNLP 2026 | Comparison | 21 VRP variants | Constraint probes test semantic omissions in generated Gurobi code and provide training signals. Use it to compare model validation protocols. | [ACL Anthology](https://aclanthology.org/2026.findings-emnlp.1787/) |
-| **Complex Optimization Modeling via Multiagent Fine-Tuning and Skill-Augmented Reasoning** · NeurIPS 2026 | Comparison | NL4Opt, MAMO EasyLP and ComplexLP, IndustryOR, and OptMATH, as listed in Table 1 | Fig. 2 assigns modeling subtasks to six agents. The documented solver-verification loop resamples failed trajectories for training. At inference, agents receive skill checklists. Use this to compare staged modeling and training-time feedback. The full paper was unavailable in this check. | [NeurIPS](https://neurips.cc/virtual/2026/poster/155127) · [OpenReview](https://openreview.net/forum?id=8DDcXg3IK4) · [Reproduced Fig. 2 and Table 1](https://lacuna.tiptreesystems.com/work/complex-optimization-modeling-via-multiagent-fine-tuning) |
+| [PEARL: Solver-in-the-Loop Interactive Optimization Modeling from Natural Language](https://arxiv.org/html/2607.18256v2) | MILP, mixed OR | PEARL decides when to run a partial model, what to test and whether to revise variables or constraints before returning it. §3, Fig. 2. | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/152032) | [2026-07](https://arxiv.org/abs/2607.18256v1) (arXiv v1) |
+| [DRoC: Elevating Large Language Models for Complex Vehicle Routing via Decomposed Retrieval of Constraints](https://proceedings.iclr.cc/paper_files/paper/2025/file/73d6c3e4b214deebbbf8256e26d2cf45-Paper-Conference.pdf) | CVRP, rich VRP | After an execution error, the DRoC router chooses debugging or document retrieval. The generator uses the traceback or example to implement constraints. | ICLR 2025 | [2025](https://proceedings.iclr.cc/paper_files/paper/2025/file/73d6c3e4b214deebbbf8256e26d2cf45-Paper-Conference.pdf) |
+| [Reinforcement Learning Enhanced LLM Agents for Complex Vehicle Routing Problems](https://arxiv.org/html/2609.00859v1) | 48 VRP variants | RLEA’s learned planner selects refinement, retrieval or memory reuse from execution history. The LLM implements the change. §4.2. | [PPSN 2026](https://doi.org/10.1007/978-3-032-36217-9_21) | [2026-09](https://arxiv.org/abs/2609.00859v1) (arXiv v1) |
+| [Agentic AI-Assisted Modeling for Production Scheduling: Assessment in Constraint Programming](https://arxiv.org/html/2610.10184) | JSSP, FJSP, flow shop | Coding agents consult CP Optimizer documentation through MCP and revise scheduling models using execution traces. §§3–4, Table 7. | arXiv | [2026-10](https://arxiv.org/abs/2610.10184v1) |
 
-### A2. Model Reformulation
+### A2. Verification and Reflection
 
-| Paper and status | Use in review | Evaluated tasks | Feedback and LLM decision | Source |
+What does a failed check reveal, and which part of the model should change? A counterexample can expose a semantic error. A slow solve can motivate reformulation. Passing finite tests alone cannot establish equivalence.
+
+| Paper | Problem | Verification and reflection | Venue | Date |
 |---|---|---|---|---|
-| **FormuEvo** · EMNLP 2026 | Core | TSP, JSSP and other integer optimization settings | The diagnostic LLM interprets solver logs and proposes changes to variables, constraints, or relaxations. The evolutionary controller selects and tests candidate formulations. Finite-instance agreement and formal equivalence are different evidence. | [§§3.2–3.4, Tables 1–3 and Appendix A.2](https://aclanthology.org/2026.emnlp-main.221.pdf) |
-| **LLM-Guided Evolutionary Search for Constraint Model Reformulation** · 2026 preprint | Core | Eight constraint-programming benchmarks, including car sequencing, aircraft tail assignment, and vessel loading | A search strategy chooses the archived examples and prompt context. The LLM uses measured solver performance and retained examples to write a revised formulation. Candidate solutions are checked against the original model, and Table 2 reports held-out solve performance. | [§4, Algorithm 1 and §6, Table 2](https://arxiv.org/html/2607.28268) |
-| **Improving Constraint Models with LLM Agents** · ICTAI 2026 | Core | Constraint programming, including TSP | The agent proposes alternative CP models and diagnoses solver runtime or sanity-check failures. The verifier tests candidate solutions against the original CPMpy model. | [Full text](https://arxiv.org/html/2608.08127v2) · [Official program](https://ictai.computer.org/2026/wp-content/uploads/sites/7/2026/10/ICTAI-Conference-Program.pdf#page=2) |
-| **ReFrame** · preprint, revised December 2026 | Core | CVRP, last-mile routing with time windows, KP, online and offline BPP, and other CO tasks | The LLM revises mappings into and out of a transformed problem using feasibility and original-task solution quality. The paper also co-designs heuristics, a C component. | [December revision, §3 and Appendix C.3](https://arxiv.org/html/2505.20242v2) |
-| **FLARE** · NeurIPS 2026 | Comparison | MILP FormulationBench, including a TSP cutting-plane example | Proof-state feedback guides the LLM's revisions to an equivalence proof for a supplied reformulation. Lean checks the certificate. This is evidence for certifying a reformulation. | [§5 and Appendix C](https://arxiv.org/html/2608.25220) · [NeurIPS](https://neurips.cc/virtual/2026/poster/149137) |
-| **FJSP-E2E** · *Journal of Manufacturing Systems*, 2026 | Comparison | Flexible job-shop model reconfiguration | The system edits data and CP-SAT extensions as shop-floor requirements change. Its process checks expose omitted scheduling constraints even when makespan agrees. This provides a validation reference for reformulation under unchanged requirements. | [Journal article](https://www.sciencedirect.com/science/article/abs/pii/S0278612526002219) |
-| **AutoREM** · NeurIPS 2026 | Comparison | AutoRO-Bench and external robust optimization instances | A reflector uses failed offline reformulation attempts to build an experience memory. The LLM uses that memory to derive deterministic counterparts during evaluation. This extends the discussion to offline memory and robust optimization. | [§§4–5 and Appendix N.3, Table 12](https://arxiv.org/html/2605.11813) |
+| [NEMO: Execution-Aware Optimization Modeling via Autonomous Coding Agents](https://arxiv.org/html/2601.21372) | Scheduling, mixed OR | NEMO revises model code using execution and simulation results. The simulator and optimizer share a problem description, so both can miss the same requirement. §§3.5–3.7. | [ICML 2026](https://proceedings.mlr.press/v306/song26z.html) | [2026-09](https://proceedings.mlr.press/v306/song26z.html) |
+| [ORSMT: Unleashing the Potential of Satisfiability Modulo Theories for Semantic Verification and Repair in LLM-Based Optimization](https://arxiv.org/html/2610.29145) | Mixed OR | In the revision branch, ORSMT supplies SMT counterexamples to the LLM to repair disagreements between requirements, math and code. Direct reconstruction is separate. §4, Fig. 1. | arXiv | [2026-10](https://arxiv.org/abs/2610.29145v1) |
+| [Opt-Verifier: Unleashing the Power of LLMs for Optimization Modeling via Dual-Side Verification](https://arxiv.org/html/2605.29556v1) | Mixed OR | Opt-Verifier critiques an interpretation of the solution and checks model structure. The revision LLM uses these comments to change the formulation. §§4.2–4.4. | arXiv | [2026-05](https://arxiv.org/abs/2605.29556v1) |
+| [MIRROR: A Multi-Agent Framework with Iterative Adaptive Revision and Hierarchical Retrieval for Optimization Modeling in Operations Research](https://arxiv.org/html/2602.03318) | Mixed OR | In MIRROR, the modeling agent uses execution errors and prior repair notes to revise the math. A separate agent then updates code against that model. §3.2, Figs. 5–6. | arXiv | [2026-02](https://arxiv.org/abs/2602.03318v1) |
+| [FormuEvo: LLM-Guided Evolution for Discovering Solver-Efficient Mixed-Integer Programming Formulations](https://aclanthology.org/2026.emnlp-main.221.pdf) | TSP, JSSP, MIP | FormuEvo diagnoses bottlenecks from solver logs and proposes changes to variables, constraints or relaxations. An evolutionary controller selects candidates. §§3.2–3.4. | EMNLP 2026 | [2026-10](https://aclanthology.org/2026.emnlp-main.221/) |
+| [Improving Constraint Models with LLM Agents](https://arxiv.org/html/2608.08127v2) | CP, TSP | The agent proposes an alternative CP model, tests solutions against the original and diagnoses runtime or validation failures before trying again. Fig. 1. | [ICTAI 2026](https://ictai.computer.org/2026/wp-content/uploads/sites/7/2026/10/ICTAI-Conference-Program.pdf#page=2) | [2026-08](https://arxiv.org/abs/2608.08127v1) (arXiv v1) |
+
+### A3. Memory and Skill Evolution
+
+What can a later modeling decision reuse? A memory may preserve an accepted assignment, a repair or an entire debate. Skill evolution additionally changes the guidance available for future models.
+
+| Paper | Problem | Memory and skill evolution | Venue | Date |
+|---|---|---|---|---|
+| [OptiSkill: A Hierarchical and Evolving SkillBank for LLM-Based Optimization Modeling](https://aclanthology.org/2026.emnlp-main.1316.pdf) | Mixed OR, TSP case | OptiSkill turns successful revisions into new or repaired skills. Batch checks govern which updates enter the SkillBank. §§2.2–2.3, Appendix C.1. | EMNLP 2026 | [2026-10](https://aclanthology.org/2026.emnlp-main.1316/) |
+| [From Soliloquy to Agora: Memory-Enhanced LLM Agents with Decentralized Debate for Optimization Modeling](https://arxiv.org/html/2604.25847) | Mixed OR | Agora-Opt reuses verified formulations, debugging records and earlier debates to help teams resolve disagreements. §§3.1–3.3. | arXiv | [2026-04](https://arxiv.org/abs/2604.25847v1) |
+| [Reinforcement Learning Enhanced LLM Agents for Complex Vehicle Routing Problems](https://arxiv.org/html/2609.00859v1) | 48 VRP variants | RLEA draws on patterns distilled from successful and failed VRP attempts to correct constraint implementations. The planner controls access to memory. §§4.2–4.3. | [PPSN 2026](https://doi.org/10.1007/978-3-032-36217-9_21) | [2026-09](https://arxiv.org/abs/2609.00859v1) (arXiv v1) |
+| [MAPLE: Memory-Augmented Planning with Language and Evolution](https://arxiv.org/html/2609.11636) | Routing, scheduling | MAPLE uses accepted plans to resolve requests such as keeping a customer on the same vehicle. The model edits affected declarations or evaluation logic. A fixed runtime validates and commits the edit. §3, Fig. 3. | arXiv | [2026-09](https://arxiv.org/abs/2609.11636v1) |
+| [OptMaster: A DAG-Based Framework for Formulation and Heuristic Discovery in Optimization](https://raw.githubusercontent.com/mlresearch/v306/main/assets/lin26i/lin26i.pdf) | Mixed OR | OptMaster combines parent formulations, verifier outputs and debugging context within one search. The controller samples parents. Only the formulation experiments appear here. §§3.2–3.3, §4.2.2. | [ICML 2026](https://proceedings.mlr.press/v306/lin26i.html) | [2026-09](https://proceedings.mlr.press/v306/lin26i.html) |
 
 ## B. Agent as Optimizer
 
 **The goal is a solution or a bound for the current instance.** The agent can write code, revise a plan, or call a solver. To classify the work, check what the experiment evaluates. For example, [TASA](https://arxiv.org/pdf/2610.14736v1#page=4) uses search history to improve a route. [PathWise](https://arxiv.org/html/2601.20539v2) uses a history of programs to design a heuristic for other instances.
 
-![Instance-solving loop with feedback from a checker, solver or code execution.](figures/B-instance-solving-workflow.png)
+![B1 selects a search action. B2 chooses a tool or experiment for the current instance.](figures/B-instance-solving-workflow.png)
 
 [Vector figure](figures/B-instance-solving-workflow.svg) · [Related methods and comparisons](#instance-solving-comparisons)
 
 The two tables cover **10 papers**. When a study demonstrates both capabilities, its placement reflects the decision we examine.
 
-- **B1 · Planning and Memory** — How do current observations and past attempts change the next search decision?
+- **B1 · Planning and Search** — How do current observations and past attempts change the next search decision?
 - **B2 · Tool Use** — Which tool or experiment does the agent choose, and how does it use the result?
 
-### B1. Planning and Memory
+### B1. Planning and Search
 
 A failed route repair, a simulated schedule, or a sequence of unproductive moves can change the next decision. In TASA, for example, the LLM chooses a strategy such as repair or escape. A separate selection rule chooses the tool that executes it.
 
-| Paper | Problem | Planning and memory | Venue | Date |
+| Paper | Problem | Planning and search | Venue | Date |
 |---|---|---|---|---|
 | [DRAGON: LLM-Driven Decomposition and Reconstruction Agents for Large-Scale Combinatorial Optimization](https://arxiv.org/html/2601.06502v2) | TSP, CVRP, offline BPP, multiple knapsack | The decomposer picks a region of the current solution. The reconstructor uses previous infeasible attempts and their causes to propose a replacement. Fig. 1, Algorithm 1, §4. | [AAMAS 2026](https://doi.org/10.65109/SBAY6258) | [2026-05](https://ink.library.smu.edu.sg/sis_research/11394/) |
 | [Think in Strategies, Act with Tools: Traceable Agentic Optimization for Combinatorial Problems](https://arxiv.org/pdf/2610.14736v1) | TSP, CVRP, KP, JSSP | TASA uses feasibility, recent gains, stagnation, tool outcomes and remaining budget to choose whether to rebuild, repair, polish or escape. §§3.3–3.4, Fig. 2. | arXiv | [2026-10](https://arxiv.org/abs/2610.14736v1) |
@@ -111,27 +118,26 @@ The agent chooses what to inspect, which solver or program to run, and how to ac
 
 [Vector figure](figures/C-algorithm-design-workflow.svg)
 
-**The agent designs a reusable algorithm or improves how future algorithms are designed.** Each entry identifies the evidence the agent receives and the decision it can change. The four tables contain **23 distinct papers across 28 entries**. A paper appears twice only when it illustrates two different decisions.
+**The agent designs a reusable algorithm or improves how future algorithms are designed.** Each entry identifies the evidence the agent receives and the decision it can change. The four tables contain **23 distinct papers across 30 entries**. Each repeated entry illustrates a different decision.
 
 [Related methods](#related-llm-based-algorithm-design-methods) illustrate how a framework can supply feedback, select operators, or manage memory. [Coding agent evaluations](#coding-agent-evaluations) report what existing agents can achieve under a given protocol.
 
-- **C1 · Planning and Memory.** Which design should the agent try next? PathWise uses scores, derivation history, and critique to choose parents and propose an edit. [§3 and Fig. 2](https://arxiv.org/html/2601.20539v2)
+- **C1 · Planning and Reflection.** Which design should the agent try next? PathWise uses scores, derivation history, and critique to choose parents and propose an edit. [§3 and Fig. 2](https://arxiv.org/html/2601.20539v2)
 - **C2 · Tool Use.** What should the agent inspect or test? AgenticEvolve writes and runs diagnostic scripts before submitting a candidate. [§III-B](https://arxiv.org/html/2610.31326)
-- **C3 · Skill and Harness Evolution.** What changes in the next design run? HEMO revises the modules that guide operator design, including how the system retrieves evidence. [§IV and Fig. 2](https://arxiv.org/html/2610.40023)
+- **C3 · Memory and Self-Evolution.** What experience or guidance can the agent reuse? HEMO revises the modules that guide operator design, including how the system retrieves evidence. [§IV and Fig. 2](https://arxiv.org/html/2610.40023)
 - **C4 · Multi-Agent Collaboration.** How does one agent influence another’s decision? EpicCO scouts send successful changes to a lead agent, which adapts and retests them. [§IV-C and Fig. 4](https://arxiv.org/html/2612.02477v1)
 
-### C1. Planning and Memory
+### C1. Planning and Reflection
 
-We include methods where trial history changes the agent’s next design choice, such as selecting parents, switching strategies, or deciding whether to continue. MEMOIR illustrates how a lesson from one branch can change the starting design of another.
+The agent interprets successes or failures and decides whether to refine an idea, change direction or stop. C3 separately covers what it retains for reuse.
 
-| Paper | Problem | Planning and memory | Venue | Date |
+| Paper | Problem | Planning and reflection | Venue | Date |
 |---|---|---|---|---|
 | [PathWise: Planning through World Model for Automated Heuristic Design via Self-Evolving LLMs](https://arxiv.org/html/2601.20539v2) | TSP, CVRP, KP, BPP, OBPP | The policy agent uses scores, derivation history, and critique to select parent programs and specify how to change them. §§3.2, 3.4, Fig. 2. | ICML 2026 | [2026-09](https://proceedings.mlr.press/v306/gungordu26a.html) |
 | [RefineEvo: Planning-Guided Heuristic Evolution with Bidirectional Experience](https://arxiv.org/html/2607.11358v1) | CVRP, CVRP-ACO, TSP, OBPP | The planner uses population and operator statistics to choose a search mode and operators. The evolver retrieves positive and negative experiences for the edit. §§3.2–3.3, Algorithm 1. | ICML 2026 | [2026-09](https://proceedings.mlr.press/v306/wu26ap.html) |
 | [SimpleEvol: An Agent-Loop Framework for LLM-Driven Automated Heuristic Design with Minimal Human Priors](https://arxiv.org/html/2609.37172v3) | TSP, CVRP-ACO, FSSP | The LLM uses scores, errors, and compressed trial notes to decide which idea to extend or abandon. The framework evaluates each proposal. §4, Figs. 1, 5, 8. | NeurIPS 2026 | [2026-09](https://arxiv.org/abs/2609.37172v1) (arXiv v1) |
 | [HeurEvo: Agentic Evolution of Hybrid Solver-Augmented Heuristics for Time-Critical Mathematical Optimization](https://arxiv.org/html/2609.36303v1) | TSP, CVRP | When progress stalls, the planner uses execution reports to replace or reorder solver steps. A bandit selects the island to evaluate. §3.2, Fig. 2. | arXiv | [2026-09](https://arxiv.org/abs/2609.36303v1) |
 | [BRAPO: Alternating Belief Refinement and Program Optimization for Sample-Efficient LLM-Guided Program Search](https://arxiv.org/pdf/2611.39790v1) | AHC027 routing, MaxSAT | Researcher agents revise hypotheses and forecast scores after pilot trials. The host selects pilots and the candidate for formal evaluation. §3, Algorithm 1. | arXiv | [2026-11](https://arxiv.org/abs/2611.39790v1) |
-| [Memory-Guided Tree Search with Cross-Branch Knowledge Transfer for LLM Solver Synthesis](https://arxiv.org/pdf/2605.17539) | PVRP | MEMOIR summarizes branch failures as designs to avoid. The proposer uses these lessons to start the next branch. The tree controller chooses repair or improvement. §3.2, Table 2. | arXiv | [2026-05](https://arxiv.org/abs/2605.17539v1) |
 | [ReVEL: Multi-Turn Reflective LLM-Guided Heuristic Evolution via Structured Performance Feedback](https://aclanthology.org/2026.findings-emnlp.1030/) | TSP, CVRP-ACO, BPP | The LLM uses grouped scores and repeated failures to choose between exploring a new heuristic family and refining the current one. §3.3, Algorithm 1. | Findings of EMNLP 2026 | [2026-10](https://aclanthology.org/2026.findings-emnlp.1030/) |
 | [Revisiting Learning to Delegate: LLM Discovered Heuristics for Large-Scale Vehicle Routing](https://arxiv.org/html/2611.31090v1) | CVRP | The LLM uses prior hypotheses, validity checks, and route-cost reductions to propose a new subproblem-selection rule. The framework screens and retests proposals. §3, Algorithm 2. | arXiv | [2026-11](https://arxiv.org/abs/2611.31090v1) |
 | [Harmonizing Real-Time Constraints and Long-Horizon Reasoning: An Asynchronous Agentic Framework for Dynamic Scheduling](https://arxiv.org/html/2605.29262) | Dynamic FJSP | In RACE-Sched, the reflector interprets sandbox results and decides whether to continue improving a dispatch rule. Fixed tests govern deployment. §4.2, Eq. (12). | IJCAI 2026 main track | [2026-08](https://www.ijcai.org/proceedings/2026/684) |
@@ -149,12 +155,15 @@ The agent chooses what to inspect, which experiment to run, or when to submit a 
 | [OR-Agent: Bridging Evolutionary Search and Structured Research for Automated Heuristic Design](https://arxiv.org/html/2602.13769v4) | TSP, CVRP, BPP | When aggregate metrics leave a failure unexplained, the experiment agent can request new callbacks to collect evidence before revising code or parameters. §2.4. | arXiv | [2026-02](https://arxiv.org/abs/2602.13769v1) |
 | [Agentic MIP Research: Accelerated Constraint Handler Generation](https://arxiv.org/html/2605.09186) | MILP, MIPLIB | The agent runs SCIP with and without a plugin, reads logs and statistics, and chooses what to debug or which constraint pattern to investigate next. §§3.1–3.4. | arXiv | [2026-05](https://arxiv.org/abs/2605.09186v1) |
 
-### C3. Skill and Harness Evolution
+### C3. Memory and Self-Evolution
 
-The change carries into a later design run. It can affect instructions, the code that controls the agent’s workflow (the harness), or a policy that allocates the search budget.
+A branch can reuse lessons learned earlier in the same search. Across runs, an agent can also revise a skill, the code that controls its workflow (the harness), or a search policy. Remembering a failure alone does not establish self-evolution.
 
-| Paper | Problem | Skill and harness evolution | Venue | Date |
+| Paper | Problem | Memory and self-evolution | Venue | Date |
 |---|---|---|---|---|
+| [Memory-Guided Tree Search with Cross-Branch Knowledge Transfer for LLM Solver Synthesis](https://arxiv.org/pdf/2605.17539) | PVRP | MEMOIR summarizes branch failures as designs to avoid. The proposer uses these lessons to start the next branch. The tree controller chooses repair or improvement. §3.2, Table 2. | arXiv | [2026-05](https://arxiv.org/abs/2605.17539v1) |
+| [SimpleEvol: An Agent-Loop Framework for LLM-Driven Automated Heuristic Design with Minimal Human Priors](https://arxiv.org/html/2609.37172v3) | TSP, CVRP-ACO, FSSP | Compressed trial notes preserve past scores and errors for the next proposal within one run. §4, Figs. 5, 8. | NeurIPS 2026 | [2026-09](https://arxiv.org/abs/2609.37172v1) (arXiv v1) |
+| [RefineEvo: Planning-Guided Heuristic Evolution with Bidirectional Experience](https://arxiv.org/html/2607.11358v1) | CVRP, CVRP-ACO, TSP, OBPP | The evolver retrieves both helpful and harmful edit patterns from comparisons between parents and offspring. §§3.2–3.3. | ICML 2026 | [2026-09](https://proceedings.mlr.press/v306/wu26ap.html) |
 | [AutoSECO: Automated Skill Evolution for Cross-Problem Combinatorial Optimization with General-Purpose LLM Agents](https://arxiv.org/html/2611.30139v1) | TSP, CVRP | The evolver traces solver gaps back to development decisions and revises the guidance when warranted. A fresh agent builds a solver to test the revision. §III, Fig. 1, Algorithm 1. | arXiv | [2026-11](https://arxiv.org/abs/2611.30139v1) |
 | [AlgoEvo: Self-Evolving Agentic Search for Automated Algorithm Discovery](https://arxiv.org/html/2609.15820v1) | CVRP | After evaluation, the system consolidates patterns that worked across tasks into the Design Skill Hub. Later agents load guidance for the new task. Fig. 2, Algorithm 1, lines 1 and 15. | arXiv | [2026-09](https://arxiv.org/abs/2609.15820v1) |
 | [HEMO: Harness Self-Evolution for Multi-Objective Combinatorial Optimization](https://arxiv.org/html/2610.40023) | MO-TSP, MO-CVRP, MO-KP, MO-FJSP | A bandit selects a harness module. Agents use recent traces to propose and implement a revision, then test it in an operator-design run. §IV, Fig. 2, Algorithm 1. | arXiv | [2026-10](https://arxiv.org/abs/2610.40023v1) |
@@ -221,16 +230,36 @@ These studies help distinguish the decisions made by the model from those made b
 
 | Family shown in figure | A · Modeler | B · Optimizer | C · Designer |
 |---|---|---|---|
-| **Routing · TSP/CVRP** | DRoC, RLEA, OptiSkill, FormuEvo, ReFrame | DRAGON, TASA and A-DEC | SimpleEvol, PathWise, RefineEvo, HeurEvo, AlgoEvo, EpicCO, RoCo, MOTIF |
+| **Routing · TSP/CVRP** | DRoC, RLEA, OptiSkill, FormuEvo and MAPLE (routing updates) | DRAGON, TASA and A-DEC | SimpleEvol, PathWise, RefineEvo, HeurEvo, AlgoEvo, EpicCO, RoCo, MOTIF |
 | **Scheduling · JSSP/FJSP** | Production Scheduling modeling study, FormuEvo, FJSP-E2E for process checks | TASA for JSSP, ReflecSched for dynamic FJSP and Albrecht et al. mode A for JSSP/FJSP | MAEF and EpicCO for JSSP, AgenticEvolve for dynamic JSSP, RACE-Sched for dynamic FJSP, HEMO for multi-objective FJSP |
-| **Packing and knapsack · KP/OBPP** | ReFrame for problem transformation | TASA for 0–1 KP. DRAGON covers offline BPP and multiple knapsack. B has no verified example of strict streaming OBPP yet. | PathWise for KP and online BPP, Dream-COP for KP and BPP, RoCo for offline BPP, AgenticEvolve and HMACE for online BPP |
-| **MIP/MILP · MIS/MVC/SC and general benchmarks** | PEARL, OptiMind, ORSMT, FormuEvo, FLARE | RIFT, AutoMIP and LLM4MIP on MIPLIB. PALL selects operators online for SC, MVC, MIS and MIKS. | Agentic MIP Research for SCIP plugins on MIPLIB. [Related methods](#related-llm-based-algorithm-design-methods) include LLM-LNS for MIS, MVC and SC. |
+| **Packing and knapsack · KP/OBPP** | ReFrame for problem transformation (comparison only) | TASA for 0–1 KP. DRAGON covers offline BPP and multiple knapsack. B has no verified example of strict streaming OBPP yet. | PathWise for KP and online BPP, Dream-COP for KP and BPP, RoCo for offline BPP, AgenticEvolve and HMACE for online BPP |
+| **MIP/MILP · MIS/MVC/SC and general benchmarks** | PEARL, ORSMT and FormuEvo. FLARE checks proofs (comparison) | RIFT, AutoMIP and LLM4MIP on MIPLIB. PALL selects operators online for SC, MVC, MIS and MIKS. | Agentic MIP Research for SCIP plugins on MIPLIB. [Related methods](#related-llm-based-algorithm-design-methods) include LLM-LNS for MIS, MVC and SC. |
 
 ## Benchmarks and evidence boundaries
 
+### Modeling comparisons
+
+These studies help distinguish model revision from input repair, proof checking, prescribed retries and external search control. Some contain individual agent decisions. The rows explain why they are discussed separately.
+
+| Paper | Problem | Comparison point | Venue | Date |
+|---|---|---|---|---|
+| [OptiMind: Improving Small Language Models for Optimization Modeling through Formulation Guidance and Multi-Turn Learning](https://arxiv.org/html/2509.22979v3) | Mixed OR, CVRPTW example | OptiMind uses solver feedback for revision. This comparison isolates multi-turn correction from deciding when to test partial models. | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/152943) | [2025-09](https://arxiv.org/abs/2509.22979v1) (arXiv v1) |
+| [OptiAgent: End-to-End Optimization Modeling via Multi-Agent Iterative Refinement](https://arxiv.org/html/2607.05346) | LP, MILP, NLP | OptiAgent routes errors to specialist agents along predefined paths. Compare routing with independent diagnostic choices. | arXiv | [2026-07](https://arxiv.org/abs/2607.05346v1) |
+| [VERAS: Verification-Guided Adaptive Search for Reliable Operations Research](https://arxiv.org/html/2610.24329v1) | ORAgentBench | VERAS mixes modeling edits with solution improvement. Rules control recovery, acceptance and rollback. §§3.1–3.4. | arXiv | [2026-10](https://arxiv.org/abs/2610.24329v1) |
+| [LangNCO: Compiling Natural-Language Constraints into Inference-Time Interventions for Neural Combinatorial Optimization](https://arxiv.org/html/2610.23190v1) | CVRP | LangNCO repairs parsing or compilation failures before a neural decoder uses the compiled rule. | arXiv | [2026-10](https://arxiv.org/abs/2610.23190v1) |
+| [Self-Guided LLM Reasoning for Error Diagnosis in Vehicle Routing Problems](https://arxiv.org/html/2610.21393) | VRP, BPP | The feedback targets input specifications and diagnostic scripts. §§4.2–4.3. | arXiv | [2026-10](https://arxiv.org/abs/2610.21393v1) |
+| [Beyond Objective Equivalence: Constraint Injection for LLM-Based Optimization Modeling on Vehicle Routing Problems](https://aclanthology.org/2026.findings-emnlp.1787/) | 21 VRP variants | VRPBench probes constraint omissions and supports training. A probe score alone does not demonstrate inference-time repair. | Findings of EMNLP 2026 | [2026-10](https://aclanthology.org/2026.findings-emnlp.1787/) |
+| [Complex Optimization Modeling via Multiagent Fine-Tuning and Skill-Augmented Reasoning](https://neurips.cc/virtual/2026/poster/155127) | Mixed OR | The [available evidence](https://lacuna.tiptreesystems.com/work/complex-optimization-modeling-via-multiagent-fine-tuning) shows training-time resampling. Inference-time model revision remains unverified. | [NeurIPS 2026](https://openreview.net/forum?id=8DDcXg3IK4) | — |
+| [LLM-Guided Evolutionary Search for Constraint Model Reformulation](https://arxiv.org/html/2607.28268) | CP, sequencing | An external search strategy supplies archived models and prompt context. The LLM generates variants. §4, Algorithm 1. | arXiv | [2026-07](https://arxiv.org/abs/2607.28268v1) |
+| [ReFrame: Automatic Problem Transformation for LLM-Based Heuristic Design](https://arxiv.org/html/2505.20242v2) | CVRP, KP, BPP | ReFrame co-evolves mappings and heuristics. Original-task scores reflect both components. §3, Appendix C.3. | arXiv | [2025-05](https://arxiv.org/abs/2505.20242v1) |
+| [FLARE: Verifying MILP Reformulations with LLM-Based Theorem Proving](https://arxiv.org/html/2608.25220) | MILP, TSP | FLARE revises a proof of a supplied reformulation. Lean checks the proof. §5. | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/149137) | [2026-08](https://arxiv.org/abs/2608.25220v1) (arXiv v1) |
+| [FJSP-E2E: A process-verified framework for automatic scheduling-model reconfiguration in smart manufacturing](https://www.sciencedirect.com/science/article/abs/pii/S0278612526002219) | FJSP | Changing shop requirements motivates reconfiguration. Process checks can expose missing constraints even when makespan agrees. | *Journal of Manufacturing Systems* | [2026-12](https://www.sciencedirect.com/science/article/abs/pii/S0278612526002219) |
+| [Automated Reformulation of Robust Optimization via Memory-Augmented Large Language Models](https://arxiv.org/html/2605.11813) | Robust optimization | AutoREM builds experience from offline failures. Retrieval at test time alone does not establish feedback-driven model revision. §§4–5. | NeurIPS 2026 | [2026-05](https://arxiv.org/abs/2605.11813v1) (arXiv v1) |
+| [A Human in the Loop LLM Expert Pipeline for Formulating Operations Research Problems](https://arxiv.org/html/2612.14832) | IP, MILP | A checklist triggers targeted regeneration. An expert corrects persistent errors and an independent validator checks the solution. §3.2, stages 2–4. | arXiv | [2026-12](https://arxiv.org/abs/2612.14832v1) |
+
 ### Instance-solving comparisons
 
-These papers clarify who controls a decision and what the experiment measures. The first group isolates choices inside an existing workflow. The second group studies configuration across solver trials. Both groups are outside the ten papers in [B1](#b1-planning-and-memory) and [B2](#b2-tool-use).
+These papers clarify who controls a decision and what the experiment measures. The first group isolates choices inside an existing workflow. The second group studies configuration across solver trials. Both groups are outside the ten papers in [B1](#b1-planning-and-search) and [B2](#b2-tool-use).
 
 **Decisions inside a solver or a fixed workflow**
 
@@ -283,7 +312,9 @@ These studies evaluate existing coding agents on algorithm development. They cou
 
 The [14 December design review](LITERATURE-AUDIT.zh-CN.md#c4-review) added five papers to the reading list. A second pass kept 9 entries in C1, 6 in C2, 4 in C3, and 9 in C4. Nine papers moved to [related methods](#related-llm-based-algorithm-design-methods) and two to [coding agent evaluations](#coding-agent-evaluations). This brought the list to 83 distinct papers.
 
-The [14 December optimizer review](LITERATURE-AUDIT.zh-CN.md#b-review) added TASA and ReflecSched to [B1](#b1-planning-and-memory) and a cutting-plane study to the [comparison tables](#instance-solving-comparisons). The list now contains 86 distinct papers.
+The [14 December optimizer review](LITERATURE-AUDIT.zh-CN.md#b-review) added TASA and ReflecSched to [B1](#b1-planning-and-search) and a cutting-plane study to the [comparison tables](#instance-solving-comparisons). This brought the list to 86 distinct papers.
+
+The [modeling review](LITERATURE-AUDIT.zh-CN.md#a-review) added Opt-Verifier, Agora-Opt, MIRROR, MAPLE and a human-in-the-loop comparison. The list now contains 91 distinct papers. Sections A, B and C cover 14, 10 and 23 distinct main papers respectively.
 
 The review checked the ICML 2026 proceedings and NeurIPS 2026 program, public OpenReview submissions, arXiv, and publisher records. The AAAI 2027 search was limited to publicly identifiable papers.
 

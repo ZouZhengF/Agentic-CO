@@ -2,13 +2,13 @@
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1166.4pt" height="627.84pt" viewBox="0 0 1166.4 627.84" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <title>Agent as Designer</title>
+ <title>C. Agent as Designer</title>
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:title>Agent as Designer</dc:title>
-    <dc:description>LLM agents plan candidate changes and choose experiments. Feedback guides revisions within a run and skill or harness evolution across runs. PathWise, EpicCO and MOTIF illustrate three patterns of multi-agent collaboration.</dc:description>
+    <dc:title>C. Agent as Designer</dc:title>
+    <dc:description>Planning, tools, memory, self-evolution and collaboration in algorithm design.</dc:description>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -566,10 +566,10 @@ z
     <text style="fill: #425c70; font: 12.6px 'DejaVu Sans'" transform="translate(58.590703 236.707175)">optional seed</text>
    </g>
    <g id="text_8">
-    <text style="fill: #096659; font: 700 14px 'DejaVu Sans'; text-anchor: middle" x="320.04" y="185.968438" transform="rotate(-0 320.04 185.968438)">C1  Planning and Memory</text>
+    <text style="fill: #096659; font: 700 13.3px 'DejaVu Sans'; text-anchor: middle" x="320.04" y="185.778016" transform="rotate(-0 320.04 185.778016)">C1  Planning and Reflection</text>
    </g>
    <g id="text_9">
-    <text style="fill: #425c70; font: 12.6px 'DejaVu Sans'; text-anchor: middle" x="320.04" y="206.516813" transform="rotate(-0 320.04 206.516813)">Use past trials to plan an edit</text>
+    <text style="fill: #425c70; font: 12.1px 'DejaVu Sans'; text-anchor: middle" x="320.04" y="206.378844" transform="rotate(-0 320.04 206.378844)">Review outcomes and plan an edit</text>
    </g>
    <g id="text_10">
     <text style="fill: #205d92; font: 700 14px 'DejaVu Sans'; text-anchor: middle" x="320.04" y="253.703125" transform="rotate(-0 320.04 253.703125)">C2  Tool Use</text>
@@ -596,10 +596,10 @@ z
     <text style="fill: #096659; font: 12.6px 'DejaVu Sans'; text-anchor: middle" x="436.32" y="341.156813" transform="rotate(-0 436.32 341.156813)">Scores, failures and execution traces</text>
    </g>
    <g id="text_17">
-    <text style="fill: #69509a; font: 700 17.4px 'DejaVu Sans'; text-anchor: start" x="41.76" y="441.841313" transform="rotate(-0 41.76 441.841313)">C3  Skill and Harness Evolution</text>
+    <text style="fill: #69509a; font: 700 17.4px 'DejaVu Sans'; text-anchor: start" x="41.76" y="441.773344" transform="rotate(-0 41.76 441.773344)">C3  Memory and Self-Evolution</text>
    </g>
    <g id="text_18">
-    <text style="fill: #69509a; font: 700 13.6px 'DejaVu Sans'; text-anchor: end" x="743.76" y="440.739625" transform="rotate(-0 743.76 440.739625)">Across design runs</text>
+    <text style="fill: #69509a; font: 700 13.6px 'DejaVu Sans'; text-anchor: end" x="743.76" y="440.79275" transform="rotate(-0 743.76 440.79275)">Within or across runs</text>
    </g>
    <g id="text_19">
     <text style="fill: #193348; font: 700 14px 'DejaVu Sans'; text-anchor: middle" x="111.96" y="499.168438" transform="rotate(-0 111.96 499.168438)">Design history</text>
@@ -609,11 +609,11 @@ z
     <text style="fill: #425c70; font: 12.6px 'DejaVu Sans'" transform="translate(67.173891 540.187175)">and outcomes</text>
    </g>
    <g id="text_21">
-    <text style="fill: #69509a; font: 700 14px 'DejaVu Sans'; text-anchor: middle" x="295.92" y="499.168438" transform="rotate(-0 295.92 499.168438)">Revise guidance</text>
+    <text style="fill: #69509a; font: 700 14px 'DejaVu Sans'; text-anchor: middle" x="295.92" y="499.223125" transform="rotate(-0 295.92 499.223125)">Reuse or revise</text>
    </g>
    <g id="text_22">
-    <text style="fill: #425c70; font: 12.6px 'DejaVu Sans'" transform="translate(230.505328 525.88645)">Update a skill, policy</text>
-    <text style="fill: #425c70; font: 12.6px 'DejaVu Sans'" transform="translate(237.094734 540.187175)">or harness module</text>
+    <text style="fill: #425c70; font: 12.6px 'DejaVu Sans'" transform="translate(233.120812 525.88645)">Recall a lesson, edit</text>
+    <text style="fill: #425c70; font: 12.6px 'DejaVu Sans'" transform="translate(243.016734 540.187175)">a skill or a policy</text>
    </g>
    <g id="text_23">
     <text style="fill: #795118; font: 700 14px 'DejaVu Sans'; text-anchor: middle" x="482.76" y="499.168438" transform="rotate(-0 482.76 499.168438)">Test the change</text>
@@ -633,7 +633,7 @@ z
     <text style="fill: #69509a; font: 11.9px 'DejaVu Sans'; text-anchor: start" x="41.76" y="396.403656" transform="rotate(-0 41.76 396.403656)">Log each trial</text>
    </g>
    <g id="text_28">
-    <text style="fill: #69509a; font: 12.4px 'DejaVu Sans'; text-anchor: middle" x="563.04" y="99.901625" transform="rotate(-0 563.04 99.901625)">Guidance for later runs</text>
+    <text style="fill: #69509a; font: 12.4px 'DejaVu Sans'; text-anchor: middle" x="563.04" y="99.901625" transform="rotate(-0 563.04 99.901625)">Guidance for later trials</text>
    </g>
    <g id="text_29">
     <text style="fill: #994123; font: 700 17.4px 'DejaVu Sans'; text-anchor: start" x="802.08" y="101.933344" transform="rotate(-0 802.08 101.933344)">C4  Multi-Agent Collaboration</text>
