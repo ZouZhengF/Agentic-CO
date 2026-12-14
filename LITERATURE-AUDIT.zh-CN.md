@@ -82,3 +82,39 @@ README 的 `Use in review` 记录文献在小节中的用途。`Core` 对应可�
 - **LSH** 从对照表移到待查表。IEEE 摘要足以确认它研究三类排程的自动启发式生成。题名、DOI 和作者公开结果尚未找到可读全文，缺的是提示词和评估回路，现阶段无法判定 LLM 是否收到评估反馈。 [IEEE 记录](https://ieeexplore.ieee.org/abstract/document/11358979)
 
 其他对照沿用已有分节。Ballad 对照模型调度，LaF-MCTS 对照树搜索控制，ERDR 对照适应度和筛选，CheckMate 对照固定验证器，CALM 与 From Search to Signal 对照生成器参数更新。这些条目各自提供明确的比较用途。
+
+<a id="c4-review"></a>
+
+## 2026-12-14 算法设计与多智能体协作复核
+
+本轮新增 5 篇独立论文，阅读清单由 78 篇增至 83 篇。C1、C2、C3、C4 分别列出 16、11、4、8 条记录，去重后为 34 篇方法论文。另有 8 篇对照和 3 篇待核实论文，C 章合计 45 篇独立论文。
+
+### C4 的纳入依据
+
+研究对象须为可复用的算法或求解器。作者须明确将自己的方法描述为多智能体设计，且协作是主要机制。方法部分还应能追踪另一智能体给出的信息怎样改变后续设计。仅出现多个角色名、提示词、候选程序或自动评测流程，均不足以单独支持纳入。
+
+| 工作 | 作者如何界定方法 | 传递的证据与接收方的决定 | 主要定位 |
+|---|---|---|---|
+| [PathWise](https://arxiv.org/html/2601.20539v2) | §3.2 专门定义多智能体推理步骤 | 策略评审与世界模型评审各自把意见送到选父代、定改法与生成代码的环节。表 3 分别移除两位评审，也移除两者。 | C1、C4 |
+| [RefineEvo](https://arxiv.org/html/2607.11358v1) | 引言将其界定为多智能体框架 | 规划者选择算子，反思者从父子程序提炼正反经验，进化者检索这些记录来生成新候选。见图 1、算法 1。 | C1、C4 |
+| [Sun 等的 MAEF](https://doi.org/10.3390/math14112010) | §2.2 和 §3 描述三智能体架构 | 反思智能体根据程序及其执行记录为下一次交叉和变异提供指导，算子智能体据此改写代码。§4.1 使用独立测试实例，§4.3 表 4 检验移除反思模块的影响。 | C4，新增 |
+| [OR-Agent](https://arxiv.org/html/2602.13769v4) | §2.1 明确采用协作式多智能体系统 | 负责人组织构思、编程和实验，研究树的结果影响后续扩展或回退。多个负责人能共享启发式库。见图 1、§§2.1–2.3。 | C2、C4 |
+| [HMACE](https://arxiv.org/html/2605.07214v1) | 以异构多智能体协同进化为研究主线 | 提议者基于档案样本设计策略，生成者实现对应启发式。§3.3 区分 LLM 调用与程序化评测、档案维护，表 4 有单次调用对照。 | C1、C4 |
+| [RoCo](https://doi.org/10.1109/TAI.2026.3730656) | [公开稿 §3.1](https://arxiv.org/pdf/2512.03762v1) 定义多智能体系统 | 探索和局部改进两条路线接收批评，整合者融合优秀代码。表 3 检验角色及协作轮次。 | C4，新增 |
+| [EpicCO](https://arxiv.org/html/2612.02477v1) | 摘要和引言明确提出多智能体框架 | 两个探索智能体把通过检验的补丁传给主智能体，后者适配并重新评测。§IV-C、§VI-C 和图 4 对照协作与独立运行。 | C2、C4 |
+| [MOTIF](https://doi.org/10.1609/aaai.v40i43.41028) | [公开稿摘要及 §4.1](https://arxiv.org/pdf/2508.03929v2) 说明双智能体轮流决策机制 | 两位智能体读取彼此的代码与历史，轮流改进同一组件。外部控制器选择待优化的组件。见图 2 和 §4.2。 | C4，新增 |
+
+图中选取 PathWise、EpicCO 和 MOTIF 展示三种信息传递方式。不同团队可以共用一种底座模型。角色消融支持对特定模块的分析，整套框架优于单智能体基线时，还需区分预算、信息共享、同步和迁移的共同作用。
+
+### C1 补录与交叉边界
+
+- [PyVRP+](https://www.ifaamas.org/Proceedings/aamas2026/pdfs/ISFV2587.pdf) 在 [§4.2、表 3](https://arxiv.org/pdf/2604.07872v1) 说明模型怎样分析父代得分、提出修改假设并保留自评。种群与父代选择由外部流程管理。正式论文集可核对到年份，发布日期按年记录。
+- [BRAPO](https://arxiv.org/pdf/2611.39790v1) 的研究智能体根据试验结果修改假设并预测正式结果。主程序决定试验选择、汇总预测并选择正式评估的候选。§3、表 1 涉及 AHC027 路径规划和 MaxSAT，前者与标准 CVRP 的评价协议不同。
+- AgenticEvolve §III-C 明确写出邻岛程序的可选读取，主要实验检验自主实验工具，保留 C2。HeurEvo 保留 C1。AutoSECO、HEMO 和 Dream-COP 保留 C3。多角色本身不足以重复收录。
+- [ASRO](https://proceedings.mlr.press/v306/ke26b.html) 的 §3.4、附录 B.1 描述程序种群间的博弈。角色由两个程序池承担，外层选择种群与进化操作，未据此认定为多智能体协作。
+
+### 本轮来源和限制
+
+复查 [ICML 2026 论文集](https://proceedings.mlr.press/v306/)、[NeurIPS 2026 项目目录](https://neurips.cc/Downloads/2026)、[OpenReview](https://openreview.net/group?id=ICLR.cc/2027/Conference)、[AAAI 2027](https://aaai.org/conference/aaai/aaai-27/)、arXiv 和出版方记录。重新取得的 [LLM4AAD](https://github.com/CIAM-Group/awesome-llm4aad/tree/ef4095ca8893f1bf2d6d32fd34991bd0134ffdb0) 和 [FM4CO](https://github.com/ai4co/awesome-fm4co/tree/80e66d65fe3b2b411dbf5cc100a2c1f6cc309994) 与前次记录的提交一致。检索词覆盖 heuristic design、heuristic discovery、agentic heuristic、multi-agent heuristic design、algorithm discovery、heuristic evolution 等。检索结果有重复，无法由命中条目数推算独立论文数。
+
+AAAI 2027 未取得完整官方论文清单，补查范围限于可公开检索到的记录及 arXiv 的作者备注。ICLR 2027 公开投稿按实际状态记录。部分 OpenReview 全文无法打开。[Jolly-MILP](https://neurips.cc/virtual/2026/poster/153103)、[CAMEO](https://openreview.net/forum?id=r7Q4nXtGBg) 等仅凭现有可访问材料未列入 C4。未将会议摘要或录用声明单独用作智能体决策的证据。

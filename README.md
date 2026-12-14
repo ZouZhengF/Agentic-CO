@@ -1,6 +1,6 @@
 # LLM Agents for Combinatorial Optimization: A Brief Survey
 
-This reading list covers LLM agents that formulate optimization models, solve individual instances, or design reusable algorithms. It includes **78 papers** and records each paper's evaluated tasks, feedback, LLM decisions, and supporting sections or figures. Literature checked through 10 December 2026. Review labels rechecked on 11 December 2026.
+This reading list covers LLM agents that formulate optimization models, solve individual instances, or design reusable algorithms. It includes **83 distinct papers** and records each paper's evaluated tasks, feedback, LLM decisions, and supporting sections or figures. Sections A and B were reviewed on 11 December 2026. Section C was updated on 14 December 2026. Papers listed under more than one mechanism count once.
 
 The task map shows representative benchmarks across routing, scheduling, packing and knapsack, and MIP/MILP. A task can appear in several roles. For example, generating constraints for a CVRP model belongs to A, improving a route for the current CVRP instance belongs to B, and evolving an operator for future CVRP instances belongs to C.
 
@@ -10,7 +10,7 @@ The task map shows representative benchmarks across routing, scheduling, packing
 
 - [A. Agent as Modeler](#a-agent-as-modeler) · [B. Agent as Optimizer](#b-agent-as-optimizer) · [C. Agent as Designer](#c-agent-as-designer)
 - [A1. Problem Formulation](#a1-problem-formulation) · [A2. Model Reformulation](#a2-model-reformulation)
-- [C1. Planning and Memory](#c1-planning-and-memory) · [C2. Tool Use](#c2-tool-use) · [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution)
+- [C1. Planning and Memory](#c1-planning-and-memory) · [C2. Tool Use](#c2-tool-use) · [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution) · [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration)
 - [Task coverage](#task-coverage) · [Benchmarks and evidence boundaries](#benchmarks-and-evidence-boundaries) · [Venue checks](#venue-checks)
 - [LLM-based AHD comparisons](#llm-based-ahd-comparisons) · [Pending full-text checks](#pending-full-text-checks) · [Source audit and changes](#source-audit-and-changes)
 
@@ -90,13 +90,16 @@ For papers with several workflows, assign the role by the output of the experime
 
 ## C. Agent as Designer
 
-![Three designer workflows for planning and memory, tool use, and skill and harness evolution](figures/C-algorithm-design-workflow.png)
+![Algorithm design within and across runs. PathWise illustrates separate critics, EpicCO transfers code between search branches, and MOTIF alternates between two agents.](figures/C-algorithm-design-workflow.png)
 
-**The output is reusable across instances or future design runs.** The first two subsections concern candidate algorithms. The third concerns the design workflow itself. Some papers contribute to multiple mechanisms, so each entry names the mechanism supported by its evidence.
+[Vector figure](figures/C-algorithm-design-workflow.svg)
+
+**The output is a reusable algorithm or a way to improve future algorithm design.** C1 and C2 describe decisions within a run. C3 examines what changes across runs. C4 examines how agents influence one another’s design decisions. These mechanisms can overlap. The four tables cover **34 distinct papers**, with comparisons and pending checks listed separately.
 
 - **C1 · Planning and Memory.** PathWise uses prior scores, derivations and critic feedback to choose the next design to explore. [PathWise §3 and Fig. 2](https://arxiv.org/html/2601.20539v2)
 - **C2 · Tool Use.** AgenticEvolve lets the agent design and run its own diagnostic experiments before submitting a candidate. [AgenticEvolve §§III–V](https://arxiv.org/html/2610.31326)
 - **C3 · Skill and Harness Evolution.** HEMO tests changes to modules that steer later design, such as how the system retrieves prior evidence. [HEMO §§IV–V](https://arxiv.org/html/2610.40023)
+- **C4 · Multi-Agent Collaboration.** EpicCO scouts send successful changes to a lead agent, which adapts and retests them on its own solver. [EpicCO §IV-C and Fig. 4](https://arxiv.org/html/2612.02477v1)
 
 **Date** gives the formal publication date reported by the publisher or proceedings. When no formal publication date is confirmed, it gives the arXiv v1 date. For papers already listed under a conference venue, that fallback is marked in the date cell. Dates are shown to the month when verified and to the year otherwise. A dash indicates that neither date could be verified. For NeurIPS 2026 entries, the conference program establishes the venue, and the proceedings date is still unverified. **Problem** lists representative tasks.
 
@@ -107,11 +110,13 @@ For papers with several workflows, assign the role by the output of the experime
 | [SimpleEvol: An Agent-Loop Framework for LLM-Driven Automated Heuristic Design with Minimal Human Priors](https://arxiv.org/html/2609.37172v3) | TSP, CVRP-ACO, FSSP | Uses scores, failures, and trial history to choose the next heuristic idea. The framework evaluates each proposal. | NeurIPS 2026 | [2026-09](https://arxiv.org/abs/2609.37172v1) (arXiv v1) |
 | [PathWise: Planning through World Model for Automated Heuristic Design via Self-Evolving LLMs](https://arxiv.org/html/2601.20539v2) | TSP, CVRP, KP, BPP, OBPP | Selects parent programs and a design direction from scores, derivation history, and critic feedback. | ICML 2026 | [2026-09](https://proceedings.mlr.press/v306/) |
 | [RefineEvo: Planning-Guided Heuristic Evolution with Bidirectional Experience](https://arxiv.org/html/2607.11358) | CVRP, CVRP-ACO, TSP, OBPP | Uses population state and retrieved experience to choose exploration, refinement, and an evolutionary operator. | ICML 2026 | [2026-09](https://proceedings.mlr.press/v306/) |
+| [BRAPO: Alternating Belief Refinement and Program Optimization for Sample-Efficient LLM-Guided Program Search](https://arxiv.org/pdf/2611.39790v1) | AHC027 routing, MaxSAT | Researchers revise hypotheses from pilot results and forecast candidate scores. The host chooses pilots and selects the program for formal evaluation. §3, Table 1. | arXiv | [2026-11](https://arxiv.org/abs/2611.39790v1) |
 | [HeurEvo: Agentic Evolution of Hybrid Solver-Augmented Heuristics for Time-Critical Mathematical Optimization](https://arxiv.org/html/2609.36303v1) | TSP, CVRP | Uses trial and cross-island evidence to revise solver composition and internal budgets. | arXiv | [2026-09](https://arxiv.org/abs/2609.36303v1) |
 | [Memory-Guided Tree Search with Cross-Branch Knowledge Transfer for LLM Solver Synthesis](https://arxiv.org/pdf/2605.17539) | PVRP | Revises solvers using branch-local traces and cross-branch lessons. The tree controller selects repair or improvement. | arXiv | [2026-05](https://arxiv.org/abs/2605.17539v1) |
 | [ReVEL: Multi-Turn Reflective LLM-Guided Heuristic Evolution via Structured Performance Feedback](https://aclanthology.org/2026.findings-emnlp.1030/) | TSP, CVRP-ACO, BPP | Uses grouped scores and recurring failures to propose a new mechanism or refine an existing one. | Findings of EMNLP 2026 | [2026-10](https://aclanthology.org/2026.findings-emnlp.1030/) |
 | [Revisiting Learning to Delegate: LLM Discovered Heuristics for Large-Scale Vehicle Routing](https://arxiv.org/html/2611.31090v1) | CVRP | Uses past tests and route-cost changes to form the next hypothesis and revise a reusable subproblem-selection rule. | arXiv | [2026-11](https://arxiv.org/abs/2611.31090v1) |
 | [RouteRepair: Instance-Level Failure Diagnosis and Targeted Repair in LLM-Based Automated Heuristic Design for Routing Optimization](https://arxiv.org/pdf/2609.11452v1) | TSP, CVRP, CVRP-ACO | Diagnoses a failure from route traces and specifies a targeted repair for a second LLM to implement. | arXiv | [2026-09](https://arxiv.org/abs/2609.11452v1) |
+| [PyVRP+: LLM-Driven Metacognitive Heuristic Evolution for Hybrid Genetic Search in Vehicle Routing Problems](https://arxiv.org/pdf/2604.07872v1) | CVRP, VRPTW, VRPB | The LLM diagnoses parent operators from scores, proposes a change, and records a critique for future offspring. The framework selects the parents. §4.2, Table 3. | [AAMAS 2026](https://doi.org/10.65109/ISFV2587) | [2026](https://www.ifaamas.org/Proceedings/aamas2026/forms/contents.htm) |
 | [Beyond Scalar Fitness: Counterfactual Feedback for LLM-Driven Automated Heuristic Design](https://arxiv.org/html/2612.11831v1) | CVRP, JSSP, OBPP | Uses evaluator-provided counterfactual gains to identify weaknesses and revise the scoring rule. | arXiv | [2026-12](https://arxiv.org/abs/2612.11831v1) |
 | [EPOCH: Coverage-Aware Evolution with Experiential Preference Optimization for LLM-based Automated Heuristic Design](https://arxiv.org/html/2610.17379v1) | TSP, KP, OBPP | Revises a candidate after a teacher LLM diagnoses its failures. The resulting pairs also train the generator. | arXiv | [2026-10](https://arxiv.org/abs/2610.17379v1) |
 | [MeEvo: Metacognitive Evolution Combined with Natural Evolution for Automatic Heuristic Design](https://arxiv.org/html/2606.14202v5) | TSP, TSP-ACO, BPP-ACO | Uses scores, errors, and reasoning traces to propose the next edit within a scheduled evolution cycle. | arXiv | [2026-06](https://arxiv.org/abs/2606.14202v1) |
@@ -144,6 +149,30 @@ For papers with several workflows, assign the role by the output of the experime
 | [Dream-COP: Guiding Algorithm Discovery for Combinatorial Optimization Problems in an Experience World](https://arxiv.org/html/2610.36618v1) | TSP, KP, BPP, FSSP | Uses replay feedback to revise executable policies for opening branches, continuing them, and stopping. | arXiv | [2026-10](https://arxiv.org/abs/2610.36618v1) |
 | [MeLA: A Metacognitive LLM-Driven Architecture for Automatic Heuristic Design](https://arxiv.org/html/2507.20541v2) | TSP, BPP | Turns fitness, errors, and reasoning traces into revised prompts for later heuristic generation. | *Expert Systems with Applications*, 2026 | [2026-12](https://doi.org/10.1016/j.eswa.2026.133022) |
 
+### C4. Multi-Agent Collaboration
+
+We include studies that explicitly frame their own algorithm design method as multi-agent and make interaction central to the search. For each study, we trace how one agent’s output changes another agent’s next decision. Assigning several role names, calling a fixed evaluator, or running independent samples alone is insufficient.
+
+**Role specialization and review.** Who chooses a design direction, who implements it, and where does criticism go?
+
+| Paper | Problem | Multi-agent collaboration | Venue | Date |
+|---|---|---|---|---|
+| [PathWise: Planning through World Model for Automated Heuristic Design via Self-Evolving LLMs](https://arxiv.org/html/2601.20539v2) | TSP, CVRP, KP, BPP, OBPP | The policy critic guides parent and edit selection. The world model critic guides how the generator implements the next edit. §§3.2, 3.4, Fig. 2, Table 3. | ICML 2026 | [2026-09](https://proceedings.mlr.press/v306/gungordu26a.html) |
+| [RefineEvo: Planning-Guided Heuristic Evolution with Bidirectional Experience](https://arxiv.org/html/2607.11358v1) | CVRP, CVRP-ACO, TSP, OBPP | The planner selects operators. The reflector compares parents with offspring and stores positive and negative experiences for the evolver to retrieve. Fig. 1, Algorithm 1. | ICML 2026 | [2026-09](https://proceedings.mlr.press/v306/wu26ap.html) |
+| [An LLM-Driven Multi-Agent Evolution Framework for Solver Code Generation in Job Shop Scheduling](https://doi.org/10.3390/math14112010) | JSSP | In MAEF, a seed agent initializes the solver pool. A reflection agent uses execution histories to guide the operator agent’s next crossover or mutation. §§2.2, 3.2–3.3, Table 4. | *Mathematics* | [2026-06](https://doi.org/10.3390/math14112010) |
+| [OR-Agent: Bridging Evolutionary Search and Structured Research for Automated Heuristic Design](https://arxiv.org/html/2602.13769v4) | TSP, CVRP, BPP | The lead coordinates idea, code, and experiment agents. Trial outcomes inform branch expansion and backtracking. Research teams share a heuristic database. Fig. 1, §§2.1–2.3. | arXiv | [2026-02](https://arxiv.org/abs/2602.13769v1) |
+| [HMACE: Heterogeneous Multi-Agent Collaborative Evolution for Combinatorial Optimization](https://arxiv.org/html/2605.07214v1) | TSP, OBPP, PFSP | A proposer uses archive examples to suggest strategies for a generator to implement. Programmed evaluation and archive updates determine the evidence for the next round. §§3.2–3.3, Fig. 2, Table 4. | arXiv | [2026-05](https://arxiv.org/abs/2605.07214v1) |
+
+**Collaborative search and integration.** How do agents combine independent ideas or learn from competing implementations?
+
+| Paper | Problem | Multi-agent collaboration | Venue | Date |
+|---|---|---|---|---|
+| [RoCo: Role-Based LLMs Collaboration for Automatic Heuristic Design](https://arxiv.org/pdf/2512.03762v1) | TSP, CVRP, BPP | An explorer and an exploiter revise proposals after critique. An integrator combines their strongest designs. §§3.4–3.5, Fig. 1, Table 3. | *IEEE Transactions on Artificial Intelligence* | [2026-11](https://doi.org/10.1109/TAI.2026.3730656) |
+| [EpicCO: Evolving Frontier Solvers for Combinatorial Optimization with LLM Agents](https://arxiv.org/html/2612.02477v1) | CVRP, JSSP, 2D BPP, MWIS | Two scouts share search directions and transfer accepted patches. The lead adapts each patch to its current solver and resubmits it for a paired test. §§IV-C, VI-C, Fig. 4. | arXiv | [2026-11](https://arxiv.org/abs/2612.02477v1) |
+| [MOTIF: Multi-strategy Optimization via Turn-based Interactive Framework](https://arxiv.org/pdf/2508.03929v2) | TSP, CVRP, BPP | Two agents take turns improving a component using both players’ code and histories. An external controller chooses the component. §§4.1–4.3, Fig. 2, Table 2. | AAAI 2026 | [2026-03](https://doi.org/10.1609/aaai.v40i43.41028) |
+
+**Evidence for collaboration.** [PathWise, Table 3](https://arxiv.org/html/2601.20539v2) removes the two critics separately and together. [EpicCO, Fig. 4](https://arxiv.org/html/2612.02477v1) compares coordinated search with the best of three independent runs. The former tests specialized feedback. The latter tests the combined effect of sharing directions, migrating patches, and synchronizing solver versions.
+
 ### LLM-based AHD Comparisons
 
 | Paper | Problem | Comparison point | Venue | Date |
@@ -169,9 +198,9 @@ For papers with several workflows, assign the role by the output of the experime
 
 | Family shown in figure | A · Modeler | B · Optimizer | C · Designer |
 |---|---|---|---|
-| **Routing · TSP/CVRP** | DRoC, RLEA, OptiSkill, FormuEvo, ReFrame | DRAGON, AFL, A-DEC, HeurAgenix | SimpleEvol, PathWise, RefineEvo, AlgoEvo, EpicCO |
-| **Scheduling · JSSP/FJSP** | Production Scheduling modeling study, FormuEvo, FJSP-E2E for process checks | LLM4EO for FJSP, Albrecht et al. mode A for current-instance scheduling | CF-AHD and EpicCO for JSSP, AgenticEvolve for dynamic JSSP, RACE-Sched for dynamic FJSP, HEMO for multi-objective FJSP |
-| **Packing and knapsack · KP/OBPP** | ReFrame for problem transformation | DRAGON for offline BPP and true multiple knapsack. Know-The-Ropes is a small fixed-pipeline KP comparison. Strict streaming OBPP lacks a strong B entry in this update. | PathWise and EPOCH for KP and online BPP, AgenticEvolve and CF-AHD for online BPP, LACE for offline 1D BPP and multidimensional KP |
+| **Routing · TSP/CVRP** | DRoC, RLEA, OptiSkill, FormuEvo, ReFrame | DRAGON, AFL, A-DEC, HeurAgenix | SimpleEvol, PathWise, RefineEvo, PyVRP+, AlgoEvo, EpicCO, RoCo, MOTIF |
+| **Scheduling · JSSP/FJSP** | Production Scheduling modeling study, FormuEvo, FJSP-E2E for process checks | LLM4EO for FJSP, Albrecht et al. mode A for current-instance scheduling | CF-AHD, MAEF (Sun et al.), and EpicCO for JSSP, AgenticEvolve for dynamic JSSP, RACE-Sched for dynamic FJSP, HEMO for multi-objective FJSP |
+| **Packing and knapsack · KP/OBPP** | ReFrame for problem transformation | DRAGON for offline BPP and true multiple knapsack. Know-The-Ropes is a small fixed-pipeline KP comparison. Strict streaming OBPP lacks a strong B entry in this update. | PathWise and EPOCH for KP and online BPP, RoCo for offline BPP, AgenticEvolve and CF-AHD for online BPP, LACE for offline 1D BPP and multidimensional KP |
 | **MIP/MILP · MIS/MVC/SC and general benchmarks** | PEARL, OptiMind, ORSMT, FormuEvo, FLARE | RIFT and LLM4MIP for general MIP, LDST and GRIMIP for tuning, PALL for online operator selection on MIS, MVC, SC, and MIKS | LLM-LNS for MIS, MVC and SC, LLM4Branch and LACE for MIS and SC, Agentic MIP Research for solver plugins |
 
 ## Benchmarks and evidence boundaries
@@ -193,6 +222,8 @@ For papers with several workflows, assign the role by the output of the experime
 | **2026 journals and preprints** | Journal articles link to their publisher, with arXiv identified separately. New versions can change experiment coverage and method framing. [LACE](https://doi.org/10.1038/s42256-026-01307-8) · [ARES](https://doi.org/10.1016/j.swevo.2026.102487) · [JSSP survey](https://doi.org/10.1016/j.jmsy.2026.10.020) |
 
 ## Source audit and changes
+
+The [14 December design review](LITERATURE-AUDIT.zh-CN.md#c4-review) added five papers to the reading list. C4 includes eight papers, five of which also appear in C1 or C2. The review checked the ICML 2026 proceedings and NeurIPS 2026 program, public OpenReview submissions, arXiv, and publisher records. The AAAI 2027 search was limited to publicly identifiable papers.
 
 The follow-up screened 332 paper pages in the LLM4AAD snapshot and 374 dated entries in the two FM4CO tables. The lists overlap. Paper-level classification uses full texts and official venue records where available. The individual rows identify cases supported by reproduced paper figures and public author responses. The pending section states which source or methodological detail was unavailable. The [11 December review-label audit](LITERATURE-AUDIT.zh-CN.md#2026-12-11-用途标签与候选复核) records the earlier label changes and their evidence. [LLM4AAD snapshot](https://github.com/CIAM-Group/awesome-llm4aad/tree/ef4095ca8893f1bf2d6d32fd34991bd0134ffdb0) · [FM4CO snapshot](https://github.com/ai4co/awesome-fm4co/tree/80e66d65fe3b2b411dbf5cc100a2c1f6cc309994)
 
