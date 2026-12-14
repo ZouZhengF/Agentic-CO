@@ -118,3 +118,22 @@ README 的 `Use in review` 记录文献在小节中的用途。`Core` 对应可�
 复查 [ICML 2026 论文集](https://proceedings.mlr.press/v306/)、[NeurIPS 2026 项目目录](https://neurips.cc/Downloads/2026)、[OpenReview](https://openreview.net/group?id=ICLR.cc/2027/Conference)、[AAAI 2027](https://aaai.org/conference/aaai/aaai-27/)、arXiv 和出版方记录。重新取得的 [LLM4AAD](https://github.com/CIAM-Group/awesome-llm4aad/tree/ef4095ca8893f1bf2d6d32fd34991bd0134ffdb0) 和 [FM4CO](https://github.com/ai4co/awesome-fm4co/tree/80e66d65fe3b2b411dbf5cc100a2c1f6cc309994) 与前次记录的提交一致。检索词覆盖 heuristic design、heuristic discovery、agentic heuristic、multi-agent heuristic design、algorithm discovery、heuristic evolution 等。检索结果有重复，无法由命中条目数推算独立论文数。
 
 AAAI 2027 未取得完整官方论文清单，补查范围限于可公开检索到的记录及 arXiv 的作者备注。ICLR 2027 公开投稿按实际状态记录。部分 OpenReview 全文无法打开。[Jolly-MILP](https://neurips.cc/virtual/2026/poster/153103)、[CAMEO](https://openreview.net/forum?id=r7Q4nXtGBg) 等仅凭现有可访问材料未列入 C4。未将会议摘要或录用声明单独用作智能体决策的证据。
+
+<a id="b-review"></a>
+
+## 2026-12-14 · B 章按智能体能力重排
+
+本次保留全部旧条目，新增 3 篇，独立论文由 83 篇增至 86 篇。B 的两张主表收录 10 篇。另有 10 篇列入[求解对照表](README.md#instance-solving-comparisons)。Albrecht 等的同一篇论文在 B2 和编程智能体评测中各出现一次，计数时只计一次。
+
+| 位置 | 论文与证据 |
+|---|---|
+| [B1 · Planning and Memory](README.md#b1-planning-and-memory) | DRAGON、TASA、ReflecSched、A-DEC、PALL、LLM-ALNS。依据当前解、分解状态、模拟轨迹或历史动作收益决定下一步。 |
+| [B2 · Tool Use](README.md#b2-tool-use) | RIFT、Albrecht 等的 mode A、AutoMIP、LLM4MIP。依据实验结果决定如何继续调用工具、修改程序或调整求解方案。AutoMIP 的实验树由框架管理。RIFT 对全局界的在线检查只确认支持材料非空。 |
+| [求解对照](README.md#instance-solving-comparisons) | AFL、HeurAgenix、LLM4EO 转入流程对照。APEC、LDST、GRIMIP 转入配置对照。保留 Know the Ropes、TRAIL-LNS、Nominate-then-Adjudicate，并补入 IJCAI 2026 的割平面研究。 |
+
+B 和 C 共享能力名称。B 按当前实例的解或界验收，C 按可复用算法或设计能力验收。B1 与 B2 的划分依据是论文重点展示的决策。TASA 有工具，但其 LLM 决定搜索策略，由程序分配具体工具。B2 关注智能体如何主动组织求解实验。
+
+- [TASA §§3.3–3.4、图 2](https://arxiv.org/pdf/2610.14736v1#page=4) 说明策略选择和工具分配的分工。§4.1 给出标准 0–1 KP。严格在线装箱仍缺少核实过的 B 类主例。
+- [ReflecSched §§5.2–5.3、图 6](https://arxiv.org/pdf/2508.01724v3#page=9) 将动态事件触发的模拟反思与日常派工分开。链接为 2026 年修订稿，日期按 [arXiv v1](https://arxiv.org/abs/2508.01724v1) 记为 2025-08。
+- [割平面研究 §4.2](https://ijcai.org/proceedings/2026/0736.pdf#page=5) 的式 (6) 说明实际运行时在策略库中选择规则。按[论文集 BibTeX](https://ijcai.org/proceedings/2026/bibtex/736) 记录 2026-08。
+- [PALL 全文 §3.4、图 3](https://lacuna.tiptreesystems.com/pdf/art_7fe29afb47c06f98b4b9543edec6d81b) 已复核在线动作与回报历史。按 §4.1 和附录，MIKS 指多维背包（Multidimensional Knapsack）。以 [NeurIPS 项目页](https://neurips.cc/virtual/2026/poster/150513) 核实会议信息。正式出版日期和 arXiv 首版日期均未确认，日期留作“—”。

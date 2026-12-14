@@ -1,6 +1,6 @@
 # LLM Agents for Combinatorial Optimization: A Brief Survey
 
-This reading list covers LLM agents that formulate optimization models, solve individual instances, or design reusable algorithms. The **83 distinct papers** include method studies, related work, evaluations, and papers awaiting full-text checks. A paper counts once even when it illustrates several mechanisms. Sections A and B were reviewed on 11 December 2026. Section C was updated on 14 December 2026.
+This reading list covers LLM agents that formulate optimization models, solve individual instances, or design reusable algorithms. The **86 distinct papers** include method studies, related work, evaluations, and papers awaiting full-text checks. A paper counts once even when it illustrates several mechanisms. Section A was reviewed on 11 December 2026. Sections B and C were updated on 14 December 2026.
 
 The task map shows representative benchmarks across routing, scheduling, packing and knapsack, and MIP/MILP. A task can appear in several roles. For example, generating constraints for a CVRP model belongs to A, improving a route for the current CVRP instance belongs to B, and evolving an operator for future CVRP instances belongs to C.
 
@@ -10,19 +10,25 @@ The task map shows representative benchmarks across routing, scheduling, packing
 
 - [A. Agent as Modeler](#a-agent-as-modeler) · [B. Agent as Optimizer](#b-agent-as-optimizer) · [C. Agent as Designer](#c-agent-as-designer)
 - [A1. Problem Formulation](#a1-problem-formulation) · [A2. Model Reformulation](#a2-model-reformulation)
+- [B1. Planning and Memory](#b1-planning-and-memory) · [B2. Tool Use](#b2-tool-use) · [Instance-solving comparisons](#instance-solving-comparisons)
 - [C1. Planning and Memory](#c1-planning-and-memory) · [C2. Tool Use](#c2-tool-use) · [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution) · [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration)
 - [Task coverage](#task-coverage) · [Benchmarks and evidence boundaries](#benchmarks-and-evidence-boundaries) · [Venue checks](#venue-checks)
 - [Related LLM-Based Algorithm Design Methods](#related-llm-based-algorithm-design-methods) · [Coding agent evaluations](#coding-agent-evaluations) · [Pending full-text checks](#pending-full-text-checks) · [Source audit and changes](#source-audit-and-changes)
 
 ## How to Read This List
 
-The `Use in review` labels in A and B describe how each paper is used.
+Start with the output. The modeler produces a formulation, the optimizer solves the current instance, and the designer creates a reusable method. Within B and C, the same capabilities can serve different goals. The third column identifies what the agent observes and what it decides.
+
+In the B and C tables, **Problem** lists representative tasks. **Date** links to the publication date in the proceedings or publisher record. If that date is unavailable, we use the first arXiv submission date and mark this fallback for conference papers. A year alone means only the year was verified. A dash means neither date was confirmed. Paper links can point to a later version.
+
+Section A uses two labels in the `Use in review` column.
 
 - **Core** papers provide a documented example of the mechanism discussed in the section. Each entry identifies the feedback, a decision made by the LLM, and an evaluation of the resulting workflow. Several papers can share a role while illustrating different decisions or feedback sources.
 - **Comparison** papers clarify a specific boundary, such as fixed workflow control, solver verification, or model training. The relevance of each comparison is stated in its row.
-- The [pending full-text checks](#pending-full-text-checks) list records with a concrete link to a role and a specific question still open. These papers count toward the reading list. The list limits each entry to claims supported by the available sources. Publication status appears alongside the paper title.
 
-For studies with several workflows, classify each experiment by its output. In [Albrecht et al. §5.3](https://arxiv.org/html/2611.17682), mode A returns a schedule for one instance and appears in [B](#b-agent-as-optimizer). The experiments on developing reusable solvers appear under [Coding agent evaluations](#coding-agent-evaluations).
+The [pending full-text checks](#pending-full-text-checks) identify what still needs verification. These records count toward the reading list.
+
+For studies with several workflows, classify each experiment by its output. In [Albrecht et al. §5.3](https://arxiv.org/html/2611.17682), mode A returns a schedule for one instance and appears in [B2](#b2-tool-use). The experiments on developing reusable solvers appear under [Coding agent evaluations](#coding-agent-evaluations).
 
 ## A. Agent as Modeler
 
@@ -64,29 +70,40 @@ For studies with several workflows, classify each experiment by its output. In [
 
 ## B. Agent as Optimizer
 
-![Instance-solving loop with direct solution edits, solver execution, and feedback from verification](figures/B-instance-solving-workflow.png)
+**The goal is a solution or a bound for the current instance.** The agent can write code, revise a plan, or call a solver. To classify the work, check what the experiment evaluates. For example, [TASA](https://arxiv.org/pdf/2610.14736v1#page=4) uses search history to improve a route. [PathWise](https://arxiv.org/html/2601.20539v2) uses a history of programs to design a heuristic for other instances.
 
-**The output is a verified result for the current instance.** Start with DRAGON, where the agent chooses a region to reopen and proposes a local replacement. Then compare LLM4EO, where the agent rewrites an operator during a single scheduling run, and RIFT, where it launches solver experiments and returns verified bounds. This lets us discuss route repair, search control and per-instance code together in one chapter. [DRAGON §§3–4](https://arxiv.org/html/2601.06502v2) · [LLM4EO §§4.2–4.3](https://arxiv.org/html/2511.16485v3) · [RIFT §§2–4](https://arxiv.org/html/2612.10892v1)
+![Instance-solving loop with feedback from a checker, solver or code execution.](figures/B-instance-solving-workflow.png)
 
-| Paper and status | Use in review | Evaluated tasks | Feedback and LLM decision | Source |
+[Vector figure](figures/B-instance-solving-workflow.svg) · [Related methods and comparisons](#instance-solving-comparisons)
+
+The two tables cover **10 papers**. When a study demonstrates both capabilities, its placement reflects the decision we examine.
+
+- **B1 · Planning and Memory** — How do current observations and past attempts change the next search decision?
+- **B2 · Tool Use** — Which tool or experiment does the agent choose, and how does it use the result?
+
+### B1. Planning and Memory
+
+A failed route repair, a simulated schedule, or a sequence of unproductive moves can change the next decision. In TASA, for example, the LLM chooses a strategy such as repair or escape. A separate selection rule chooses the tool that executes it.
+
+| Paper | Problem | Planning and memory | Venue | Date |
 |---|---|---|---|---|
-| **DRAGON** · AAMAS 2026 | Core | TSPLIB, CVRPLIB. Full-length case studies also cover offline 1D BPP and true multiple-knapsack assignment. | From the incumbent and earlier feasibility feedback, the decomposer chooses which part to reopen and the reconstructor proposes a local replacement. A checker validates reintegration. The Weibull packing cases start from First-Fit Decreasing and refine a full packing. | [§§3, 4.1.3–4.1.4, 4.4, Tables A12 and A14](https://arxiv.org/html/2601.06502v2) · [Proceedings record](https://ink.library.smu.edu.sg/sis_research/11394/) |
-| **AFL** · ICLR 2026 | Core | CVRP and rich VRP variants | LLM agents use execution failure, feasibility diagnostics, and code review to revise the instance-specific solution program. An external execution stage verifies the resulting route plan. | [§3.4 and Table 3](https://arxiv.org/html/2510.16701) · [Proceedings](https://openreview.net/pdf?id=BMOgYw4EhQ) |
-| **A-DEC** · 2026 preprint | Core | Large-scale CVRP | Tells the LLM cluster compactness, demand–capacity balance, and resource use. The LLM decides whether to split, rebalance, or stop. OR-Tools solves and refines the resulting routes. | [§§3.2–3.3 and §4.2](https://arxiv.org/html/2606.31820v1) |
-| **HeurAgenix** · 2025 preprint | Core | Includes CVRP | Current state and tool descriptions guide the LLM's shortlist of existing heuristics. Monte Carlo rollouts rank the shortlist and the program executes the chosen heuristic. | [§3.2 and Appendix F.2](https://arxiv.org/html/2506.15196v2) |
-| **LLM-ALNS** · *Systems*, 2026 | Core | Multi-depot CVRPTW | Every 50 iterations ALNS reports progress, acceptance, operator effectiveness, and feasibility. The LLM proposes bounded changes to destroy size, operator weights, or temperature. ALNS executes the neighborhood moves. | [§§4.1–4.4 and §5.1](https://www.mdpi.com/2079-8954/14/10/1200) |
-| **LLM4EO** · 2026 arXiv revision | Core | FJSP | Evidence of stagnation and current operator behavior leads the LLM to rewrite the gene-selection function. The GA applies it to choose neighborhoods and evaluates schedules for the same instance. | [§§4.2–4.3, Algorithms 1–2, Fig. 3 and §5.3](https://arxiv.org/html/2511.16485v3) |
-| **Agent-written Heuristics for Unsolved Job-Shop Instances** · November 2026 preprint | Core | JSSP and FJSP, including transport-constrained cases | In mode A, the coding agent tests instance-specific approaches, including changing to a fixed-makespan formulation with time windows for a large JSSP. An independent checker verifies the schedule. See [Coding agent evaluations](#coding-agent-evaluations) for the solver-development experiments in modes B and C. | [§5.3, §7.1 and Table 12](https://arxiv.org/html/2611.17682) |
-| **Know-The-Ropes** · 2025 preprint | Comparison | Standard 0–1 KP with 3–8 items and a task-assignment case | A controller sends each item and the previous feasible states to a worker, then sends the expanded states to a trimmer. A reporter extracts the best final state. This is a fixed dynamic-programming workflow for comparison with adaptive control of the current solve. | [§4.1 and Appendix D.1](https://arxiv.org/html/2505.16979) |
-| **RIFT** · December 2026 preprint | Core | All 240 MIPLIB 2017 Benchmark v2 instances | The agent uses instance structure, bounds, solve status, and tool results to try reformulation, decomposition, instance-specific code, or proof. A parallel conventional solver advances the same solve and the controller aggregates valid bounds. | [§§2–4 and §6](https://arxiv.org/html/2612.10892v1) |
-| **LLM4MIP** · 2026 preprint | Core | 217 open MIPLIB instances in the study's snapshot | The agent uses instance structure and solver experiments to decide which primal heuristic, equivalent reformulation, or bound to try. The workflow checks the result on the original problem. | [§§2–3](https://arxiv.org/html/2611.38194) · [Project](https://llm4mip.github.io/) |
-| **APEC** · 2026 preprint | Core | Per-instance MIP configuration with COPT | Solve logs and performance profiles guide the LLM's next parameter hypothesis. Independent COPT trials test those proposals on the current instance. | [Paper](https://arxiv.org/html/2611.30670) |
-| **LDST** · November 2026 preprint | Core | 215 MIP instances across five benchmark sets, with individual and grouped tuning experiments | SCIP logs yield diagnostic summaries. The LLM proposes sparse edits to the incumbent configuration within a whitelist. The controller validates the proposal, reruns SCIP, and records the next result. | [§§3–4, Fig. 1, §§5.1–5.3 and Table 3](https://arxiv.org/html/2611.00621v1) |
-| **GRIMIP** · 2026 preprint | Core | Instance-specific Gurobi configuration for MIP | The LLM proposes configurations and predicts their performance and uncertainty using previous trials. An expected-improvement acquisition rule chooses which proposal Gurobi runs next. | [Fig. 1, Methodology and Tables 3–4](https://arxiv.org/html/2606.23299v3) |
-| **AutoMIP** · ICLR 2027 submission, 2026 preprint | Core | MIPLIB and MINLPLib. Only the MIP results support the MIP entry here. | Verified experiment outcomes are stored in an algorithm tree. The agent chooses a hypothesis or branch to investigate for the current instance. | [§§3–4](https://arxiv.org/html/2609.39360) · [Submission record](https://acceptodds.com/papers/iclr2027-49156) |
-| **PALL** · NeurIPS 2026 | Core | Large-scale SC, MVC, MIS, and mixed-integer knapsack set (MIKS) | The fine-tuned LLM reads the current MILP search state and recent operator choices and rewards. It selects an existing operator that fixes part of the incumbent. A sub-MIP solver repairs the neighborhood. The authors also compare the selector with bandits on the same operator bank. Classification is supported by Fig. 1 and the authors’ public tables. The full paper was unavailable in this check. | [NeurIPS](https://neurips.cc/virtual/2026/poster/150513) · [OpenReview](https://openreview.net/forum?id=hXb3PI8MAB) · [Reproduced Fig. 1](https://lacuna.tiptreesystems.com/work/process-aware-lns-for-large-scale-milp) · [Authors’ shared-bank comparisons](https://acceptodds.com/papers/neurips2026-150513) |
-| **TRAIL-LNS** · AAAI 2027 acceptance reported by authors | Comparison | SC, capacitated facility location, MIPLIB | A learned graph-based policy chooses which binary variables to release. SCIP repairs that neighborhood. This is a neural control comparison for PALL's online LLM selector. | [Appendices C–D](https://arxiv.org/pdf/2612.13129#page=14) · [Venue note](https://arxiv.org/abs/2612.13129) |
-| **Nominate-then-Adjudicate** · IEEE BigData 2026 short paper, author-reported | Comparison | Synthetic MIP families and Ecole instances | The LLM chooses one SCIP configuration from a learned shortlist before solving, using instance features and memory from prior runs. This is a comparison for trial-based tuning. | [§IV and Algorithm 1](https://arxiv.org/html/2610.29391) |
+| [DRAGON: LLM-Driven Decomposition and Reconstruction Agents for Large-Scale Combinatorial Optimization](https://arxiv.org/html/2601.06502v2) | TSP, CVRP, offline BPP, multiple knapsack | The decomposer picks a region of the current solution. The reconstructor uses previous infeasible attempts and their causes to propose a replacement. Fig. 1, Algorithm 1, §4. | [AAMAS 2026](https://doi.org/10.65109/SBAY6258) | [2026-05](https://ink.library.smu.edu.sg/sis_research/11394/) |
+| [Think in Strategies, Act with Tools: Traceable Agentic Optimization for Combinatorial Problems](https://arxiv.org/pdf/2610.14736v1) | TSP, CVRP, KP, JSSP | TASA uses feasibility, recent gains, stagnation, tool outcomes and remaining budget to choose whether to rebuild, repair, polish or escape. §§3.3–3.4, Fig. 2. | arXiv | [2026-10](https://arxiv.org/abs/2610.14736v1) |
+| [ReflecSched: Solving Dynamic Flexible Job-Shop Scheduling via LLM-Powered Hierarchical Reflection](https://arxiv.org/pdf/2508.01724v3) | Dynamic FJSP | After a disruption, the LLM compares good and bad simulated schedules. It combines the resulting lessons with the current shop state to choose an operation and a machine. §§5.2–5.3, Fig. 6. | arXiv | [2025-08](https://arxiv.org/abs/2508.01724v1) |
+| [Adaptive Cluster-First Route-Second Decomposition for Industrial-Scale Vehicle Routing](https://arxiv.org/pdf/2606.31820v1) | Heterogeneous CVRP | A-DEC uses cluster compactness, demand–capacity balance and invalid-action warnings to split a cluster, redo a partition or stop. OR-Tools solves and refines the routes. §§3.2–3.3, Algorithm 1. | arXiv | [2026-06](https://arxiv.org/abs/2606.31820v1) |
+| [Process-Aware LNS for Large-Scale MILP via Context-Enhanced Fine-Tuned LLM-driven Selector](https://openreview.net/forum?id=hXb3PI8MAB) | SC, MVC, MIS, MIKS | At solve time, PALL uses the current state and recent operator–reward pairs to choose an existing operator. A sub-MIP solver repairs the neighborhood. [§3.4, Fig. 3](https://lacuna.tiptreesystems.com/pdf/art_7fe29afb47c06f98b4b9543edec6d81b). | [NeurIPS 2026](https://neurips.cc/virtual/2026/poster/150513) | — |
+| [Representing Search State to a Large Language Model: A Structured Telemetry Interface for Runtime Control of Adaptive Large Neighbourhood Search](https://www.mdpi.com/2079-8954/14/10/1200) | MD-CVRPTW | Every 50 iterations, the LLM-ALNS supervisor uses progress, acceptance and stagnation to adjust destroy size, operator weights or temperature within limits. ALNS executes the moves. §§4.1–4.4, §5.1. | *Systems*, 2026 | [2026-09](https://www.mdpi.com/2079-8954/14/10/1200/notes) |
+
+### B2. Tool Use
+
+The agent chooses what to inspect, which solver or program to run, and how to act on the result. In RIFT, for example, the agent identifies structure in a MIP instance, writes a specialized enumeration routine and submits a solution for independent checking.
+
+| Paper | Problem | Tool use | Venue | Date |
+|---|---|---|---|---|
+| [Mixed-Integer Programming with LLM-Driven Solve-Time Algorithm Design](https://arxiv.org/html/2612.10892v1) | MIPLIB 2017 | RIFT uses solve status, bounds and experiment results to try a decomposition, specialized code or a proof. A checker validates primal solutions. Global bound claims need separate review. §§3.2–3.5, Fig. 3. | arXiv | [2026-12](https://arxiv.org/abs/2612.10892v1) |
+| [Agent-written heuristics versus commercial solvers on unsolved job-shop benchmark instances](https://arxiv.org/html/2611.17682) | JSSP, FJSP | In mode A, the agent reads program output and revises its approach, including a switch to fixed-makespan feasibility search. An independent checker verifies the schedule. §§5.3, 6.2, 7.1. | arXiv | [2026-11](https://arxiv.org/abs/2611.17682v1) |
+| [Autoresearch in Mixed-Integer Linear and Nonlinear Programming](https://arxiv.org/html/2609.39360) | MIPLIB | AutoMIP uses experiment records and saved code to propose and test new hypotheses. The controller manages the experiment tree and samples alternative directions. §§3.2–3.4, Algorithm 1, §4.1. | [ICLR 2027 submission](https://acceptodds.com/papers/iclr2027-49156) | [2026-09](https://arxiv.org/abs/2609.39360v1) (arXiv v1) |
+| [How Much Can Large Language Models Help Solve MIPs?](https://arxiv.org/html/2611.38194) | MIPLIB 2017 | LLM4MIP uses screening results and known solutions to guide literature searches, code and solver calls. Primal solutions are checked on the original model. Many dual claims require manual review. §§2.2–2.3, 3.1. | arXiv | [2026-11](https://arxiv.org/abs/2611.38194v1) |
 
 ## C. Agent as Designer
 
@@ -102,8 +119,6 @@ For studies with several workflows, classify each experiment by its output. In [
 - **C2 · Tool Use.** What should the agent inspect or test? AgenticEvolve writes and runs diagnostic scripts before submitting a candidate. [§III-B](https://arxiv.org/html/2610.31326)
 - **C3 · Skill and Harness Evolution.** What changes in the next design run? HEMO revises the modules that guide operator design, including how the system retrieves evidence. [§IV and Fig. 2](https://arxiv.org/html/2610.40023)
 - **C4 · Multi-Agent Collaboration.** How does one agent influence another’s decision? EpicCO scouts send successful changes to a lead agent, which adapts and retests them. [§IV-C and Fig. 4](https://arxiv.org/html/2612.02477v1)
-
-**Date** gives the formal publication date reported by the publisher or proceedings. When no formal publication date is confirmed, it gives the arXiv v1 date. For papers already listed under a conference venue, that fallback is marked in the date cell. Dates are shown to the month when verified and to the year otherwise. A dash indicates that neither date could be verified. For NeurIPS 2026 entries, the conference program establishes the venue, and the proceedings date is still unverified. **Problem** lists representative tasks.
 
 ### C1. Planning and Memory
 
@@ -206,12 +221,36 @@ These studies help distinguish the decisions made by the model from those made b
 
 | Family shown in figure | A · Modeler | B · Optimizer | C · Designer |
 |---|---|---|---|
-| **Routing · TSP/CVRP** | DRoC, RLEA, OptiSkill, FormuEvo, ReFrame | DRAGON, AFL, A-DEC, HeurAgenix | SimpleEvol, PathWise, RefineEvo, HeurEvo, AlgoEvo, EpicCO, RoCo, MOTIF |
-| **Scheduling · JSSP/FJSP** | Production Scheduling modeling study, FormuEvo, FJSP-E2E for process checks | LLM4EO for FJSP, Albrecht et al. mode A for current-instance scheduling | MAEF and EpicCO for JSSP, AgenticEvolve for dynamic JSSP, RACE-Sched for dynamic FJSP, HEMO for multi-objective FJSP |
-| **Packing and knapsack · KP/OBPP** | ReFrame for problem transformation | DRAGON for offline BPP and true multiple knapsack. Know-The-Ropes is a small fixed-pipeline KP comparison. Strict streaming OBPP lacks a strong B entry in this update. | PathWise for KP and online BPP, Dream-COP for KP and BPP, RoCo for offline BPP, AgenticEvolve and HMACE for online BPP |
-| **MIP/MILP · MIS/MVC/SC and general benchmarks** | PEARL, OptiMind, ORSMT, FormuEvo, FLARE | RIFT and LLM4MIP for general MIP, LDST and GRIMIP for tuning, PALL for online operator selection on MIS, MVC, SC, and MIKS | Agentic MIP Research for SCIP plugins on MIPLIB. [Related methods](#related-llm-based-algorithm-design-methods) include LLM-LNS for MIS, MVC and SC. |
+| **Routing · TSP/CVRP** | DRoC, RLEA, OptiSkill, FormuEvo, ReFrame | DRAGON, TASA and A-DEC | SimpleEvol, PathWise, RefineEvo, HeurEvo, AlgoEvo, EpicCO, RoCo, MOTIF |
+| **Scheduling · JSSP/FJSP** | Production Scheduling modeling study, FormuEvo, FJSP-E2E for process checks | TASA for JSSP, ReflecSched for dynamic FJSP and Albrecht et al. mode A for JSSP/FJSP | MAEF and EpicCO for JSSP, AgenticEvolve for dynamic JSSP, RACE-Sched for dynamic FJSP, HEMO for multi-objective FJSP |
+| **Packing and knapsack · KP/OBPP** | ReFrame for problem transformation | TASA for 0–1 KP. DRAGON covers offline BPP and multiple knapsack. B has no verified example of strict streaming OBPP yet. | PathWise for KP and online BPP, Dream-COP for KP and BPP, RoCo for offline BPP, AgenticEvolve and HMACE for online BPP |
+| **MIP/MILP · MIS/MVC/SC and general benchmarks** | PEARL, OptiMind, ORSMT, FormuEvo, FLARE | RIFT, AutoMIP and LLM4MIP on MIPLIB. PALL selects operators online for SC, MVC, MIS and MIKS. | Agentic MIP Research for SCIP plugins on MIPLIB. [Related methods](#related-llm-based-algorithm-design-methods) include LLM-LNS for MIS, MVC and SC. |
 
 ## Benchmarks and evidence boundaries
+
+### Instance-solving comparisons
+
+These papers clarify who controls a decision and what the experiment measures. The first group isolates choices inside an existing workflow. The second group studies configuration across solver trials. Both groups are outside the ten papers in [B1](#b1-planning-and-memory) and [B2](#b2-tool-use).
+
+**Decisions inside a solver or a fixed workflow**
+
+| Paper | Problem | Comparison point | Venue | Date |
+|---|---|---|---|---|
+| [LLM-guided Cutting-plane Management for Mixed-integer Linear Programming](https://ijcai.org/proceedings/2026/0736.pdf) | SC, MIS, multiple knapsack, MIK | The initial separator configuration stays fixed. During the solve, the LLM matches the tree state to a stored cut-selection heuristic. Compare with PALL’s explicit action–reward history. §§4.1–4.2, Eqs. (5)–(6). | [IJCAI 2026](https://ijcai.org/proceedings/2026/736) | [2026-08](https://ijcai.org/proceedings/2026/bibtex/736) |
+| [HeurAgenix: Leveraging LLMs for Solving Complex Combinatorial Optimization Challenges](https://arxiv.org/html/2506.15196v2) | CVRP | The LLM filters available heuristics using the current state. Monte Carlo rollouts rank the candidates and determine which heuristic runs. §3.2, Appendix F.2. | arXiv | [2025-06](https://arxiv.org/abs/2506.15196v1) |
+| [An Agentic Framework with LLMs for Solving Complex Vehicle Routing Problems](https://proceedings.iclr.cc/paper_files/paper/2026/file/b9c91701ff28d480f186e4643e71ad11-Paper-Conference.pdf) | CVRP, rich VRP | AFL diagnoses execution errors and revises the generated program until it produces a feasible plan. The execution loop illustrates code repair. §3.4. | ICLR 2026 | [2026-04](https://proceedings.iclr.cc/paper_files/paper/2026/hash/b9c91701ff28d480f186e4643e71ad11-Abstract-Conference.html) |
+| [Online Operator Design in Evolutionary Optimization for Flexible Job Shop Scheduling via Large Language Models](https://arxiv.org/html/2511.16485v3) | FJSP | A stagnation rule triggers LLM4EO to rewrite a gene-selection operator using population statistics. The GA controls the search. §§4.2–4.3, Algorithms 1–2. | arXiv | [2025-11](https://arxiv.org/abs/2511.16485v1) |
+| [Know the Ropes: A Heuristic Strategy for LLM-based Multi-Agent System Design](https://arxiv.org/html/2505.16979) | 0–1 KP | A fixed dynamic programming loop assigns state expansion, pruning and reporting to separate agents on 3–8 items. §4.1, Appendix D.1. | arXiv | [2025-05](https://arxiv.org/abs/2505.16979v1) |
+| [Learning Which Mistakes Matter: Topology- and Repair-Aware Neural Large Neighborhood Search for Mixed-Integer Programming](https://arxiv.org/pdf/2612.13129#page=14) | SC, CFL, MIPLIB | In TRAIL-LNS a graph policy releases variables and SCIP repairs the neighborhood. Compare the learned policy with PALL’s online LLM selector. Appendices C–D. | [AAAI 2027](https://arxiv.org/abs/2612.13129) (author-reported) | [2026-12](https://arxiv.org/abs/2612.13129v1) (arXiv v1) |
+
+**Solver configuration**
+
+| Paper | Problem | Comparison point | Venue | Date |
+|---|---|---|---|---|
+| [Beyond the Black Box: A Diagnosis-Driven Agent for Interpretable MIP Solver Tuning](https://arxiv.org/html/2611.30670) | MIP | APEC interprets solve logs and performance profiles to propose a parameter hypothesis. Separate COPT runs test it. | arXiv | [2026-11](https://arxiv.org/abs/2611.30670v1) |
+| [Log-Driven Semantic Tuning for Mixed Integer Programming Solvers](https://arxiv.org/html/2611.00621v1) | MIP | LDST diagnoses SCIP logs and proposes small parameter changes. The controller validates each configuration before another trial. §§3–4, Fig. 1. | arXiv | [2026-10](https://arxiv.org/abs/2611.00621v1) |
+| [GRIMIP: A General Framework for Instance-Specific MIP Solver Configuration Using Large Language Models](https://arxiv.org/html/2606.23299v3) | MIP | The LLM proposes configurations and predicts their performance and uncertainty. Expected improvement determines which configuration Gurobi tries next. Fig. 1, Tables 3–4. | arXiv | [2026-06](https://arxiv.org/abs/2606.23299v1) |
+| [Nominate-then-Adjudicate: LLM-Assisted One-Pass and Per-Instance MIP Solver Tuning](https://arxiv.org/pdf/2610.29391) | MIP | The LLM nominates one SCIP configuration before solving, using instance features and prior runs. It gets no further decision on this instance. §IV, Algorithm 1. | [IEEE BigData 2026](https://arxiv.org/abs/2610.29391) (author-reported) | [2026-10](https://arxiv.org/abs/2610.29391v1) (arXiv v1) |
 
 ### Coding agent evaluations
 
@@ -219,22 +258,22 @@ These studies evaluate existing coding agents on algorithm development. They cou
 
 | Paper | Problem | What the experiment tests | Venue | Date |
 |---|---|---|---|---|
-| [Agent-written heuristics versus commercial solvers on unsolved job-shop benchmark instances](https://arxiv.org/html/2611.17682) | JSSP, FJSP | Mode B requires a reusable solver. In mode C the agent chooses experiments to improve existing solvers and schedules. [Section B](#b-agent-as-optimizer) covers mode A, which returns a schedule for one instance. §5.3, §7.1, Table 12. | arXiv | [2026-11](https://arxiv.org/abs/2611.17682v1) |
+| [Agent-written heuristics versus commercial solvers on unsolved job-shop benchmark instances](https://arxiv.org/html/2611.17682) | JSSP, FJSP | Mode B requires a reusable solver. In mode C the agent chooses experiments to improve existing solvers and schedules. [B2](#b2-tool-use) covers mode A, which returns a schedule for one instance. §5.3, §7.1, Table 12. | arXiv | [2026-11](https://arxiv.org/abs/2611.17682v1) |
 | [How Good Are Coding Agents at Automatic Algorithm Design?](https://arxiv.org/html/2611.36339) | TSP, PFSP, ROADEF tasks | Coding agents edit, build, and evaluate programs using development feedback. The evaluator tests each frozen candidate on held-out instances. §3.2, Fig. 1. | arXiv | [2026-11](https://arxiv.org/abs/2611.36339v1) |
 
 ### Task-specific evaluation notes
 
 - **Packing.** Online construction receives one item and current bin capacities at a time. DRAGON uses the same Weibull distribution as online work, but it initializes with First-Fit Decreasing and revises existing groups from the full instance. Keep those protocols distinct when comparing scores. [PathWise online evaluator](https://github.com/oguzhangungordu/PathWise/blob/main/problems/bpp_online/eval.py#L19-L37) · [DRAGON §§4.1.3 and 4.4.1](https://arxiv.org/html/2601.06502v2)
-- **Knapsack.** KP selects items under one capacity. The public PathWise MKP-ACO implementation selects one subset under several resource limits. DRAGON's multiple-knapsack case allocates items to independent knapsacks, as documented by the problem definition and synthetic experiments. [PathWise Appendix B.2](https://arxiv.org/html/2601.20539v2) · [PathWise MKP-ACO evaluator](https://github.com/oguzhangungordu/PathWise/blob/main/problems/mkp_aco/aco.py#L116-L135) · [DRAGON §§4.1 and 4.4.2](https://arxiv.org/html/2601.06502v2)
+- **Knapsack.** [TASA §4.1](https://arxiv.org/pdf/2610.14736v1#page=6) tests 0–1 KP with one capacity. The public PathWise MKP-ACO implementation selects one subset under several resource limits. DRAGON's multiple-knapsack case allocates items to independent knapsacks, as documented by the problem definition and synthetic experiments. [PathWise Appendix B.2](https://arxiv.org/html/2601.20539v2) · [PathWise MKP-ACO evaluator](https://github.com/oguzhangungordu/PathWise/blob/main/problems/mkp_aco/aco.py#L116-L135) · [DRAGON §§4.1 and 4.4.2](https://arxiv.org/html/2601.06502v2)
 - **Benchmarking design.** CO-Bench tests reusable algorithms across 36 CO tasks. Its one-dimensional BPP contract provides all item sizes at once. HeuriGym and FrontierOR offer additional environments for agent-generated algorithms. [CO-Bench](https://sunnweiwei.github.io/co-bench/) · [Offline BPP contract](https://huggingface.co/datasets/CO-Bench/CO-Bench/blob/main/Bin%20packing%20-%20one-dimensional/config.py) · [HeuriGym](https://arxiv.org/html/2506.07972) · [FrontierOR](https://neurips.cc/virtual/2026/poster/139096)
 - **Benchmarking current schedules.** DynaSchedBench gives a calibrated dynamic FJSP simulator and evaluates scheduling policies under different observations. Use the benchmark to analyze what a deployed agent can actually see. [ICML 2026 proceedings](https://proceedings.mlr.press/v306/cao26z.html) · [Paper](https://arxiv.org/html/2605.27566)
-- **Benchmarking MIP.** Report the exact dataset and version. RIFT uses MIPLIB's 240 Benchmark v2 instances. LLM4MIP studies 217 instances from an open-instance snapshot. PALL reports a selected set of problem families in the public discussion. [MIPLIB](https://miplib.zib.de/) · [RIFT §4.2](https://arxiv.org/html/2612.10892v1) · [LLM4MIP](https://llm4mip.github.io/) · [PALL](https://acceptodds.com/papers/neurips2026-150513)
+- **Benchmarking MIP.** Report the exact dataset and version. RIFT uses MIPLIB's 240 Benchmark v2 instances. LLM4MIP studies 217 instances from an open-instance snapshot. PALL evaluates an online operator selector on SC, MVC, MIS and multidimensional knapsack (MIKS). [MIPLIB](https://miplib.zib.de/) · [RIFT §4.2](https://arxiv.org/html/2612.10892v1) · [LLM4MIP](https://llm4mip.github.io/) · [PALL §§3.4, 4.1 and Fig. 3](https://lacuna.tiptreesystems.com/pdf/art_7fe29afb47c06f98b4b9543edec6d81b)
 
 ## Venue checks
 
 | Source | Treatment in this update |
 |---|---|
-| **NeurIPS 2026** | The [official program](https://neurips.cc/Downloads/2026) confirms the venue. [MEoH-IDS](https://neurips.cc/virtual/2026/poster/155553) describes insight selection in [§4.2](https://openreview.net/forum?id=4hPzFmpJng). PALL still relies on public discussion and reproduced results. |
+| **NeurIPS 2026** | The [official program](https://neurips.cc/Downloads/2026) confirms the venue. [MEoH-IDS](https://neurips.cc/virtual/2026/poster/155553) describes insight selection in [§4.2](https://openreview.net/forum?id=4hPzFmpJng). For [PALL](https://neurips.cc/virtual/2026/poster/150513), [§3.4 and Fig. 3](https://lacuna.tiptreesystems.com/pdf/art_7fe29afb47c06f98b4b9543edec6d81b) document online selection. The proceedings and arXiv v1 dates remain unconfirmed. |
 | **ICML 2026** | Use PMLR to confirm the archival paper and venue. PathWise, RefineEvo, NEMO, OptMaster, LLM4Branch and DynaSchedBench have proceedings records. [PMLR 306](https://proceedings.mlr.press/v306/) |
 | **ICLR 2027** | Use the submission version and record its status per paper. The decision date in the official call is 16 December 2026. AutoMIP has readable methods. The remaining TRACE-EA checks are documented in the pending section. [Call for papers](https://iclr.cc/Conferences/2027/CallForPapers) |
 | **AAAI 2027** | The official main-track decision date was 30 November 2026. TRAIL-LNS has a public manuscript and an author-reported acceptance, and is included as a comparison. The supplied bibliography screenshot lists *Feasibility before Optimality* and *Large Language Model-Empowered Co-Evolutionary Model Merging for Neural Vehicle Routing Solvers*. Their agent decisions and evaluated tasks remain unverified. [Main track timetable](https://aaai.org/conference/aaai/aaai-27/main-technical-track-call/) · [TRAIL-LNS venue note](https://arxiv.org/abs/2612.13129) |
@@ -242,7 +281,9 @@ These studies evaluate existing coding agents on algorithm development. They cou
 
 ## Source audit and changes
 
-The [14 December design review](LITERATURE-AUDIT.zh-CN.md#c4-review) added five papers to the reading list. A second pass kept 9 entries in C1, 6 in C2, 4 in C3, and 9 in C4. Nine papers moved to [related methods](#related-llm-based-algorithm-design-methods) and two to [coding agent evaluations](#coding-agent-evaluations). All 83 papers remain on the list.
+The [14 December design review](LITERATURE-AUDIT.zh-CN.md#c4-review) added five papers to the reading list. A second pass kept 9 entries in C1, 6 in C2, 4 in C3, and 9 in C4. Nine papers moved to [related methods](#related-llm-based-algorithm-design-methods) and two to [coding agent evaluations](#coding-agent-evaluations). This brought the list to 83 distinct papers.
+
+The [14 December optimizer review](LITERATURE-AUDIT.zh-CN.md#b-review) added TASA and ReflecSched to [B1](#b1-planning-and-memory) and a cutting-plane study to the [comparison tables](#instance-solving-comparisons). The list now contains 86 distinct papers.
 
 The review checked the ICML 2026 proceedings and NeurIPS 2026 program, public OpenReview submissions, arXiv, and publisher records. The AAAI 2027 search was limited to publicly identifiable papers.
 
