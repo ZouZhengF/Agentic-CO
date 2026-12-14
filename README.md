@@ -8,12 +8,30 @@ The task map shows representative benchmarks across routing, scheduling, packing
 
 ## Contents
 
-- [A. Agent as Modeler](#a-agent-as-modeler) · [B. Agent as Optimizer](#b-agent-as-optimizer) · [C. Agent as Designer](#c-agent-as-designer)
-- [A1. Planning and Model Construction](#a1-planning-and-model-construction) · [A2. Verification and Reflection](#a2-verification-and-reflection) · [A3. Memory and Skill Evolution](#a3-memory-and-skill-evolution) · [Modeling comparisons](#modeling-comparisons)
-- [B1. Planning and Search](#b1-planning-and-search) · [B2. Tool Use](#b2-tool-use) · [Instance-solving comparisons](#instance-solving-comparisons)
-- [C1. Planning and Reflection](#c1-planning-and-reflection) · [C2. Tool Use](#c2-tool-use) · [C3. Memory and Self-Evolution](#c3-memory-and-self-evolution) · [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration)
-- [Task coverage](#task-coverage) · [Benchmarks and evidence boundaries](#benchmarks-and-evidence-boundaries) · [Venue checks](#venue-checks)
-- [Related LLM-Based Algorithm Design Methods](#related-llm-based-algorithm-design-methods) · [Coding agent evaluations](#coding-agent-evaluations) · [Pending full-text checks](#pending-full-text-checks) · [Source audit and changes](#source-audit-and-changes)
+- **[A. Agent as Modeler](#a-agent-as-modeler)**
+  - [A1. Planning and Model Construction](#a1-planning-and-model-construction)
+  - [A2. Verification and Reflection](#a2-verification-and-reflection)
+  - [A3. Memory and Skill Evolution](#a3-memory-and-skill-evolution)
+- **[B. Agent as Optimizer](#b-agent-as-optimizer)**
+  - [B1. Planning and Search](#b1-planning-and-search)
+  - [B2. Tool Use](#b2-tool-use)
+- **[C. Agent as Designer](#c-agent-as-designer)**
+  - [C1. Planning and Reflection](#c1-planning-and-reflection)
+  - [C2. Tool Use](#c2-tool-use)
+  - [C3. Memory and Self-Evolution](#c3-memory-and-self-evolution)
+  - [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration)
+
+**Comparisons and resources**
+
+- [Modeling comparisons](#modeling-comparisons)
+- [Instance-solving comparisons](#instance-solving-comparisons)
+- [Related LLM-Based Algorithm Design Methods](#related-llm-based-algorithm-design-methods)
+- [Task coverage](#task-coverage)
+- [Benchmarks and evidence boundaries](#benchmarks-and-evidence-boundaries)
+- [Coding agent evaluations](#coding-agent-evaluations)
+- [Venue checks](#venue-checks)
+- [Pending full-text checks](#pending-full-text-checks)
+- [Source audit and changes](#source-audit-and-changes)
 
 ## How to Read This List
 
