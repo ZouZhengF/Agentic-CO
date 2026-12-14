@@ -150,6 +150,33 @@ B 和 C 共享能力名称。B 按当前实例的解或界验收，C 按可复�
 | [A3](README.md#a3-memory-and-skill-evolution) | [Agora-Opt §§3.1–3.3](https://arxiv.org/html/2604.25847) 复用解题、调试与争议记录。[MAPLE §3 图 3](https://arxiv.org/html/2609.11636) 根据历史计划和新需求修改声明或评估逻辑。只计入模型更新，历史绑定由运行程序执行，不将其视为技能演化。 |
 | 对照 | [人机协同建模 §3.2](https://arxiv.org/html/2612.14832) 由专家接手多次修订仍不合格的模型。另查 [EfficientOpt §3](https://arxiv.org/html/2609.38884)，主要用于基准构建和效率评估，未单列为主例。 |
 
-A1、A2、A3 分别为 4、6、5 行。RLEA 在 A1 讲规划器选动作，在 A3 讲经验如何影响修改，去重后为 14 篇。OptiMind、OptiAgent、VERAS、LangNCO、LLM-Guided Evolutionary Search 和 ReFrame 的对照理由逐条列在 README。混合基准与明确的离散任务分列标注。A1 的调度编程案例体现工具辅助建模，未据此推断其能独立规划全部阶段。
+本轮初筛时 A1、A2、A3 分别为 4、6、5 行。后续调整见[离线反馈复核](#offline-memory-review)。RLEA 在 A1 讲规划器选动作，在 A3 讲经验如何影响修改，去重后为 14 篇。OptiMind、OptiAgent、VERAS、LangNCO、LLM-Guided Evolutionary Search 和 ReFrame 的对照理由逐条列在 README。混合基准与明确的离散任务分列标注。A1 的调度编程案例体现工具辅助建模，未据此推断其能独立规划全部阶段。
 
 B1 改为 Planning and Search，B2 保留 Tool Use。C1 改为 Planning and Reflection，MEMOIR 移至 C3。C3 改为 Memory and Self-Evolution，补充 SimpleEvol 和 RefineEvo 的记忆证据。C2 与 C4 保留。C1 至 C4 共 8、6、7、9 行，去重 23 篇。检索限公开可核查材料，未取得完整正文的旧条目继续标明证据限制。
+
+<a id="offline-memory-review"></a>
+
+## 2026-12-14 建模补检与离线反馈复核
+
+本次集中补检 A 类。检索 arXiv、ICML 2026 论文集、ACL Anthology、NeurIPS 和公开 OpenReview 记录，重点查找 optimization modeling、reformulation、skill refinement、solver feedback、agentic information seeking。只根据可核对的方法描述归类。混合 OR 实验不能直接证明某个特定 CO 任务上的效果。
+
+固定迭代次数、验证门槛和回滚规则可以与模型决策共存。复核时分别记录反馈来自哪里、LLM 能决定什么、固定程序决定什么，以及变化是否保留到下一道题。以下判定更新了初筛记录。
+
+| 归类与变动 | 原文定位 | 判定依据 |
+|---|---|---|
+| A1 新增 | [Opt-Miner §3、表 7](https://proceedings.mlr.press/v306/liu26d.html) | 阅读检索结果或 Python 日志后，模型决定继续查资料、运行代码或提交建模程序。 |
+| A2 对照转主表 | [OptiMind 表 3、正文 pp. 6–7](https://arxiv.org/pdf/2509.22979) | 仅纳入 self-correction 设置。模型可以根据 Gurobi 日志和上一次程序修正不等号等建模细节。 |
+| A2 对照转主表 | [OptiAgent §2、图 1](https://arxiv.org/pdf/2607.05346) | 验证智能体指出遗漏、标明责任角色，专家据此返修。返回路径和重试上限预设。 |
+| A2 新增 | [SAC-Opt §§3.5–3.6](https://proceedings.mlr.press/v306/zhang26cb.html) | 限 LLM 核验版本。核验模型判断语义是否一致，程序汇总错误集合，翻译模型局部重写并重新核验。 |
+| A2 新增 | [OptiCycle 与 OptiState §§3.2–3.3](https://arxiv.org/pdf/2610.30917) | 同一论文。前者基于执行结果修改代码，后者还能同步修正显式数学模型及对应代码。 |
+| A3 对照转主表 | [AutoREM §§4.2–4.3、图 2、算法 3](https://arxiv.org/pdf/2605.11813) | 离线阶段 Reflector 接收错误和回归反馈，提议增删改经验。DCC 控制提交，VBA 控制回滚。部署时整份记忆随上下文提供。应用集包含 LP 和 MILP。 |
+| A3 新增 | [OptSkills §3.4](https://arxiv.org/pdf/2605.29829) | Phase II 根据正负轨迹修改或扩展技能库。与 [OptiSkill](https://aclanthology.org/2026.emnlp-main.1316/) 是两篇工作。 |
+
+**暂未纳入主表的边界情况**
+
+- [ArchOR](https://arxiv.org/pdf/2610.41909) 冻结 OptSkills 技能库，检索排序和仲裁本身不足以证明 A3 的技能更新。
+- [Draft-and-Audit RL §4](https://proceedings.mlr.press/v306/min26g.html) 由草稿进入审查时没有中间执行反馈。终局奖励单独不足以证明与 AutoREM 相同的离线经验编辑机制。
+- [EvoOptiGraph](https://arxiv.org/pdf/2606.26578) 重点在生成训练问题和模型适应。尚未从相关流程中确认由 LLM 自主编辑可复用建模经验。
+- [VERAS](https://arxiv.org/pdf/2610.24329) 混合改模型、改算法和改善当前解。保留在对照区，理由是难以单独归因到建模决策。
+
+[Opt-Verifier](https://proceedings.mlr.press/v306/liu26el.html) 更新为 ICML 2026。3 篇从对照转入，4 篇为清单新增。A1、A2、A3 分别有 5、10、7 条，RLEA 重复一次，A 去重后为 21 篇。B 10 篇，C 23 篇。全库去重后 95 篇，主表共 54 篇。
