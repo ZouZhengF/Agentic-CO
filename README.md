@@ -63,7 +63,11 @@ For studies with several workflows, classify each experiment by its output. In [
 
 **The agent builds or changes the model a solver receives.** Formulation starts with requirements or data. Reformulation starts with an existing model and seeks a better representation of the same problem. A change in requirements calls for a model update. All three tasks can involve planning, verification and memory.
 
+**Reading the workflow diagrams.** Solid red arrows show actions, dashed green arrows show feedback, dotted blue arrows show memory access or reuse, and purple dash-dotted arrows show messages between agents. Each diagram illustrates how mechanisms can work together. Individual studies may use only a subset.
+
 ![Planning model construction, verifying and repairing formulations with tools, and reusing modeling experience.](figures/A-modeling-workflow.png)
+
+*Model checks (A2) can prompt a new formulation decision (A1). Modeling memory (A3) supplies prior rules and can retain verified repairs.*
 
 [Download SVG](figures/A-modeling-workflow.svg) · [Download PNG](figures/A-modeling-workflow.png) · [Modeling comparisons](#modeling-comparisons)
 
@@ -118,6 +122,8 @@ What can a later modeling decision reuse? A memory may preserve an accepted assi
 
 ![Planning the next search move and choosing solver tools for the current instance.](figures/B-instance-solving-workflow.png)
 
+*The agent chooses a search move (B1) and a tool to execute it (B2). Feasibility, objective value and remaining budget guide the next move on the same instance.*
+
 [Download SVG](figures/B-instance-solving-workflow.svg) · [Download PNG](figures/B-instance-solving-workflow.png) · [Related methods and comparisons](#instance-solving-comparisons)
 
 The two tables cover **10 papers**. When a study demonstrates both capabilities, its placement reflects the decision we examine.
@@ -153,9 +159,11 @@ The agent chooses what to inspect, which solver or program to run, and how to ac
 
 ![Four complementary mechanisms for algorithm design: planning the search, choosing tools, evolving skills and harnesses, and coordinating multiple agents.](figures/C-algorithm-design-workflow.png)
 
+*Planning (C1) and tool use (C2) can both benefit from reusable skills and workflows (C3) and from collaboration (C4). The proposer, reviewer and integrator illustrate one possible team structure.*
+
 [Download SVG](figures/C-algorithm-design-workflow.svg) · [Download PNG](figures/C-algorithm-design-workflow.png)
 
-*The four mechanisms can overlap. Solid arrows show actions or results, and dashed arrows show feedback or reuse. Pictograms in the A, B and C workflow diagrams are from Fig. 2 of [Zhou et al., Self-Evolving Coding Agents](https://arxiv.org/abs/2608.03392v4).*
+*Pictograms in the A, B and C workflow diagrams are from Fig. 2 of [Zhou et al., Self-Evolving Coding Agents](https://arxiv.org/abs/2608.03392v4).*
 
 **The agent designs a reusable algorithm or improves how future algorithms are designed.** Each entry identifies the evidence the agent receives and the decision it can change. The four tables contain **23 distinct papers across 28 entries**. Each repeated entry illustrates a different decision.
 
