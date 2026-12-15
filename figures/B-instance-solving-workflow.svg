@@ -275,7 +275,7 @@ z
     <text style="fill: #425c70; font: 13px 'DejaVu Sans'; text-anchor: start" x="961.2" y="35.987188" transform="rotate(-0 961.2 35.987188)">Feedback or reuse</text>
    </g>
    <g id="text_4">
-    <text style="fill: #096659; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="95.480547" transform="rotate(-0 41.76 95.480547)">B1   Planning and Search</text>
+    <text style="fill: #096659; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="95.480547" transform="rotate(-0 41.76 95.480547)">B1   Planning-Guided Solution Search</text>
    </g>
    <g id="text_5">
     <text style="fill: #425c70; font: 14px 'DejaVu Sans'; text-anchor: end" x="1123.2" y="94.583125" transform="rotate(-0 1123.2 94.583125)">TASA  /  PALL</text>
@@ -308,7 +308,7 @@ z
     <text style="fill: #096659; font: 12px 'DejaVu Sans'; text-anchor: middle" x="581.76" y="206.35125" transform="rotate(-0 581.76 206.35125)">Progress, violations and stagnation inform the next choice</text>
    </g>
    <g id="text_15">
-    <text style="fill: #205d92; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="256.828906" transform="rotate(-0 41.76 256.828906)">B2   Tool Use</text>
+    <text style="fill: #205d92; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="256.828906" transform="rotate(-0 41.76 256.828906)">B2   Tool Use in Solver Orchestration</text>
    </g>
    <g id="text_16">
     <text style="fill: #425c70; font: 14px 'DejaVu Sans'; text-anchor: end" x="1123.2" y="255.863125" transform="rotate(-0 1123.2 255.863125)">RIFT  /  LLM4MIP</text>

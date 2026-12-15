@@ -382,7 +382,7 @@ z
     <text style="fill: #425c70; font: 13px 'DejaVu Sans'; text-anchor: start" x="961.2" y="35.987188" transform="rotate(-0 961.2 35.987188)">Feedback or reuse</text>
    </g>
    <g id="text_4">
-    <text style="fill: #096659; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="95.480547" transform="rotate(-0 41.76 95.480547)">A1   Planning and Model Construction</text>
+    <text style="fill: #096659; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="95.480547" transform="rotate(-0 41.76 95.480547)">A1   Planning-Guided Model Construction</text>
    </g>
    <g id="text_5">
     <text style="fill: #425c70; font: 14px 'DejaVu Sans'; text-anchor: end" x="1123.2" y="94.583125" transform="rotate(-0 1123.2 94.583125)">PEARL  /  DRoC</text>
@@ -415,7 +415,7 @@ z
     <text style="fill: #096659; font: 12px 'DejaVu Sans'; text-anchor: middle" x="581.76" y="206.35125" transform="rotate(-0 581.76 206.35125)">Execution errors guide the next modeling step</text>
    </g>
    <g id="text_15">
-    <text style="fill: #205d92; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="256.828906" transform="rotate(-0 41.76 256.828906)">A2   Verification and Reflection</text>
+    <text style="fill: #205d92; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="256.828906" transform="rotate(-0 41.76 256.828906)">A2   Tool Use in Model Verification and Repair</text>
    </g>
    <g id="text_16">
     <text style="fill: #425c70; font: 14px 'DejaVu Sans'; text-anchor: end" x="1123.2" y="255.863125" transform="rotate(-0 1123.2 255.863125)">ORSMT  /  FormuEvo</text>
@@ -448,7 +448,7 @@ z
     <text style="fill: #096659; font: 12px 'DejaVu Sans'; text-anchor: middle" x="581.76" y="367.63125" transform="rotate(-0 581.76 367.63125)">A failed check reveals what still needs revision</text>
    </g>
    <g id="text_26">
-    <text style="fill: #69509a; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="418.040547" transform="rotate(-0 41.76 418.040547)">A3   Memory and Skill Evolution</text>
+    <text style="fill: #69509a; font: 700 17.5px 'DejaVu Sans'; text-anchor: start" x="41.76" y="418.040547" transform="rotate(-0 41.76 418.040547)">A3   Memory-Augmented Modeling</text>
    </g>
    <g id="text_27">
     <text style="fill: #425c70; font: 14px 'DejaVu Sans'; text-anchor: end" x="1123.2" y="417.143125" transform="rotate(-0 1123.2 417.143125)">MAPLE  /  OptiSkill</text>
