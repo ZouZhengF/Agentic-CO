@@ -65,11 +65,11 @@ For studies with several workflows, classify each experiment by its output. In [
 
 **Reading the workflow diagrams.** Solid red arrows show actions, dashed green arrows show feedback, dotted blue arrows show memory access or reuse, and purple dash-dotted arrows show messages between agents. Each diagram illustrates how mechanisms can work together. Individual studies may use only a subset.
 
-![Planning model construction, verifying and repairing formulations with tools, and reusing modeling experience.](figures/A-modeling-workflow.png)
+![Planning model construction, verifying and repairing formulations with tools, and reusing modeling experience.](figures/A-modeling-workflow-v2.png)
 
 *Model checks (A2) can prompt a new formulation decision (A1). Modeling memory (A3) supplies prior rules and can retain verified repairs.*
 
-[Download SVG](figures/A-modeling-workflow.svg) · [Download PNG](figures/A-modeling-workflow.png) · [Modeling comparisons](#modeling-comparisons)
+[Download SVG](figures/A-modeling-workflow-v2.svg) · [Download PNG](figures/A-modeling-workflow-v2.png) · [Modeling comparisons](#modeling-comparisons)
 
 The tables cover **21 distinct papers**. RLEA illustrates two decisions. Mixed OR benchmarks include several problem types, so their aggregate scores do not establish performance on a specific discrete task.
 
@@ -120,11 +120,11 @@ What can a later modeling decision reuse? A memory may preserve an accepted assi
 
 **The goal is a solution or a bound for the current instance.** The agent can write code, revise a plan, or call a solver. To classify the work, check what the experiment evaluates. For example, [TASA](https://arxiv.org/pdf/2610.14736v1#page=4) uses search history to improve a route. [PathWise](https://arxiv.org/html/2601.20539v2) uses a history of programs to design a heuristic for other instances.
 
-![Planning the next search move and choosing solver tools for the current instance.](figures/B-instance-solving-workflow.png)
+![Planning the next search move and choosing solver tools for the current instance.](figures/B-instance-solving-workflow-v2.png)
 
 *The agent chooses a search move (B1) and a tool to execute it (B2). Feasibility, objective value and remaining budget guide the next move on the same instance.*
 
-[Download SVG](figures/B-instance-solving-workflow.svg) · [Download PNG](figures/B-instance-solving-workflow.png) · [Related methods and comparisons](#instance-solving-comparisons)
+[Download SVG](figures/B-instance-solving-workflow-v2.svg) · [Download PNG](figures/B-instance-solving-workflow-v2.png) · [Related methods and comparisons](#instance-solving-comparisons)
 
 The two tables cover **10 papers**. When a study demonstrates both capabilities, its placement reflects the decision we examine.
 
@@ -157,11 +157,11 @@ The agent chooses what to inspect, which solver or program to run, and how to ac
 
 ## C. Agent as Designer
 
-![Four complementary mechanisms for algorithm design: planning the search, choosing tools, evolving skills and harnesses, and coordinating multiple agents.](figures/C-algorithm-design-workflow.png)
+![Four complementary mechanisms for algorithm design: planning the search, choosing tools, evolving skills and harnesses, and coordinating multiple agents.](figures/C-algorithm-design-workflow-v2.png)
 
 *Planning (C1) and tool use (C2) can both benefit from reusable skills and workflows (C3) and from collaboration (C4). The proposer, reviewer and integrator illustrate one possible team structure.*
 
-[Download SVG](figures/C-algorithm-design-workflow.svg) · [Download PNG](figures/C-algorithm-design-workflow.png)
+[Download SVG](figures/C-algorithm-design-workflow-v2.svg) · [Download PNG](figures/C-algorithm-design-workflow-v2.png)
 
 *Pictograms in the A, B and C workflow diagrams are from Fig. 2 of [Zhou et al., Self-Evolving Coding Agents](https://arxiv.org/abs/2608.03392v4).*
 
