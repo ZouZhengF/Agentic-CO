@@ -63,9 +63,9 @@ For studies with several workflows, classify each experiment by its output. In [
 
 **The agent builds or changes the model a solver receives.** Formulation starts with requirements or data. Reformulation starts with an existing model and seeks a better representation of the same problem. A change in requirements calls for a model update. All three tasks can involve planning, verification and memory.
 
-![Three modeling decisions shown with feedback from partial execution, model checks and past experience](figures/A-modeling-workflow.png)
+![Planning model construction, verifying and repairing formulations with tools, and reusing modeling experience.](figures/A-modeling-workflow.png)
 
-[Vector figure](figures/A-modeling-workflow.svg) · [Modeling comparisons](#modeling-comparisons)
+[Download SVG](figures/A-modeling-workflow.svg) · [Download PNG](figures/A-modeling-workflow.png) · [Modeling comparisons](#modeling-comparisons)
 
 The tables cover **21 distinct papers**. RLEA illustrates two decisions. Mixed OR benchmarks include several problem types, so their aggregate scores do not establish performance on a specific discrete task.
 
@@ -116,9 +116,9 @@ What can a later modeling decision reuse? A memory may preserve an accepted assi
 
 **The goal is a solution or a bound for the current instance.** The agent can write code, revise a plan, or call a solver. To classify the work, check what the experiment evaluates. For example, [TASA](https://arxiv.org/pdf/2610.14736v1#page=4) uses search history to improve a route. [PathWise](https://arxiv.org/html/2601.20539v2) uses a history of programs to design a heuristic for other instances.
 
-![B1 selects a search action. B2 chooses a tool or experiment for the current instance.](figures/B-instance-solving-workflow.png)
+![Planning the next search move and choosing solver tools for the current instance.](figures/B-instance-solving-workflow.png)
 
-[Vector figure](figures/B-instance-solving-workflow.svg) · [Related methods and comparisons](#instance-solving-comparisons)
+[Download SVG](figures/B-instance-solving-workflow.svg) · [Download PNG](figures/B-instance-solving-workflow.png) · [Related methods and comparisons](#instance-solving-comparisons)
 
 The two tables cover **10 papers**. When a study demonstrates both capabilities, its placement reflects the decision we examine.
 
@@ -155,7 +155,7 @@ The agent chooses what to inspect, which solver or program to run, and how to ac
 
 [Download SVG](figures/C-algorithm-design-workflow.svg) · [Download PNG](figures/C-algorithm-design-workflow.png)
 
-*The four mechanisms can overlap. Solid arrows show actions or results, and dashed arrows show feedback or reuse. Pictograms are from Fig. 2 of [Zhou et al., Self-Evolving Coding Agents](https://arxiv.org/abs/2608.03392v4).*
+*The four mechanisms can overlap. Solid arrows show actions or results, and dashed arrows show feedback or reuse. Pictograms in the A, B and C workflow diagrams are from Fig. 2 of [Zhou et al., Self-Evolving Coding Agents](https://arxiv.org/abs/2608.03392v4).*
 
 **The agent designs a reusable algorithm or improves how future algorithms are designed.** Each entry identifies the evidence the agent receives and the decision it can change. The four tables contain **23 distinct papers across 28 entries**. Each repeated entry illustrates a different decision.
 
