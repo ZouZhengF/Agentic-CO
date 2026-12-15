@@ -102,8 +102,8 @@ What evidence prompts the agent to repair a model? A simulator or SMT solver can
 
 What can a later modeling decision reuse? A memory may preserve an accepted assignment, a repair or an entire debate. AutoREM updates individual reformulation rules offline. OptSkills refines skills for problem families. OptiSkill maintains a hierarchical skill bank. Skill evolution additionally changes the guidance available for future models.
 
-| Paper | Problem | Memory and skill evolution | Venue | Date |
 | Paper | Problem | Memory and reuse | Venue | Date |
+|---|---|---|---|---|
 | [Automated Reformulation of Robust Optimization via Memory-Augmented Large Language Models](https://arxiv.org/html/2605.11813) | Robust LP/MILP | AutoREM’s Reflector uses failed derivations and solver feedback to add, edit or delete experience offline. Validation gates commit or roll back edits. At inference, the memory is fixed. §§4.2–4.3, Fig. 2, Alg. 3. | NeurIPS 2026 | [2026-05](https://arxiv.org/abs/2605.11813v1) (arXiv v1) |
 | [OptSkills: Learning Generalizable Optimization Skills from Problem Archetypes via Cluster-Based Distillation](https://aclanthology.org/2026.findings-emnlp.394/) | Mixed OR | OptSkills analyzes successful and failed rollouts. During skill learning, an LLM revises a matching skill or distills a new one for an uncovered problem archetype. Test-time use is separate. §§3.3–3.4. | Findings of EMNLP 2026 | [2026-10](https://aclanthology.org/2026.findings-emnlp.394/) |
 | [OptiSkill: A Hierarchical and Evolving SkillBank for LLM-Based Optimization Modeling](https://aclanthology.org/2026.emnlp-main.1316.pdf) | Mixed OR, TSP case | OptiSkill turns successful revisions into new or repaired skills. Batch checks govern which updates enter the SkillBank. §§2.2–2.3, Appendix C.1. | EMNLP 2026 | [2026-10](https://aclanthology.org/2026.emnlp-main.1316/) |
