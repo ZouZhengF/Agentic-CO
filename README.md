@@ -1,10 +1,12 @@
 # LLM Agents for Combinatorial Optimization: A Brief Survey
 
-This reading list covers LLM agents that formulate optimization models, solve individual instances, or design reusable algorithms. The **95 distinct papers** include method studies, related work, evaluations, and papers awaiting full-text checks. A paper counts once even when it illustrates several mechanisms. All three sections were updated on 14 December 2026.
+This survey covers three roles of LLM agents in combinatorial optimization. **Modelers** formulate problems, **optimizers** solve individual instances, and **designers** develop reusable algorithms.
 
-The task map shows representative benchmarks across routing, scheduling, packing and knapsack, and MIP/MILP. A task can appear in several roles. For example, generating constraints for a CVRP model belongs to A, improving a route for the current CVRP instance belongs to B, and evolving an operator for future CVRP instances belongs to C.
+**Tasks.** We cover routing (TSP, CVRP), scheduling (JSSP, FJSP), packing and knapsack (BPP, OBPP, KP), and general MIP/MILP benchmarks, including formulations of independent set, vertex cover, and set covering.
 
-![Representative benchmarks in routing, scheduling, packing and knapsack, and MIP/MILP](figures/Agentic-CO-problem-coverage.png)
+<p align="center">
+  <img src="figures/role-capability-taxonomy.png" width="660" alt="Three agent roles and nine research topics in combinatorial optimization, listed in the contents below">
+</p>
 
 ## Contents
 
@@ -21,19 +23,29 @@ The task map shows representative benchmarks across routing, scheduling, packing
   - [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution)
   - [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration)
 
-**Comparisons and resources**
+## Research Timelines
 
-- [Modeling comparisons](#modeling-comparisons)
-- [Instance-solving comparisons](#instance-solving-comparisons)
-- [Related LLM-Based Algorithm Design Methods](#related-llm-based-algorithm-design-methods)
-- [Task coverage](#task-coverage)
-- [Benchmarks and evidence boundaries](#benchmarks-and-evidence-boundaries)
-- [Coding agent evaluations](#coding-agent-evaluations)
-- [Venue checks](#venue-checks)
-- [Pending full-text checks](#pending-full-text-checks)
-- [Source audit and changes](#source-audit-and-changes)
+Both figures show the same 54 studies and seven background papers. The first groups studies by their primary role. The second traces their development over time.
+
+### By role
+
+![Timeline by role with 21 modeling, 10 instance optimization and 23 algorithm design studies](figures/timeline-by-role.png)
+
+### By stage
+
+![Timeline showing the emergence, development and acceleration of research on LLM agents for combinatorial optimization](figures/timeline-by-stage.png)
+
+The timelines use the first identified arXiv submission or publication date. PALL uses the NeurIPS program date. See the [paper and logo sources](figures/timeline-sources.csv). The timeline layouts draw on Xiu et al.’s surveys of [vehicle routing](https://arxiv.org/abs/2607.00604) and operations research. Role icons are adapted from [Lucide](figures/Lucide-LICENSE.txt).
+
+## Agent Architecture
+
+![An LLM agent receives a CO task, takes actions and uses feedback from the environment to guide its next decision](figures/agent-architecture.png)
+
+The architecture adapts Fig. 2 of [Zhou et al., Self-Evolving Coding Agents](https://arxiv.org/abs/2608.03392v4). The architecture and taxonomy reuse pictograms from that figure.
 
 ## How to Read This List
+
+The reading list includes **95 distinct papers** across the main tables, comparisons, evaluations and pending checks. Each paper counts once, even when it appears in several sections.
 
 Start with the output. The modeler produces a formulation, the optimizer solves the current instance, and the designer creates a reusable method. The same capability can support several roles. Planning determines what to build in A1, where to search in B1 and how to change an algorithm in C1. The third column identifies what the agent observes and what it decides.
 
