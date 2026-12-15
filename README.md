@@ -151,9 +151,11 @@ The agent chooses what to inspect, which solver or program to run, and how to ac
 
 ## C. Agent as Designer
 
-![Algorithm design within and across runs. PathWise illustrates separate critics, EpicCO transfers code between search branches, and MOTIF alternates between two agents.](figures/C-algorithm-design-workflow.png)
+![Four complementary mechanisms for algorithm design: planning the search, choosing tools, evolving skills and harnesses, and coordinating multiple agents.](figures/C-algorithm-design-workflow.png)
 
-[Vector figure](figures/C-algorithm-design-workflow.svg)
+[Download SVG](figures/C-algorithm-design-workflow.svg) · [Download PNG](figures/C-algorithm-design-workflow.png)
+
+*The four mechanisms can overlap. Solid arrows show actions or results, and dashed arrows show feedback or reuse. Pictograms are from Fig. 2 of [Zhou et al., Self-Evolving Coding Agents](https://arxiv.org/abs/2608.03392v4).*
 
 **The agent designs a reusable algorithm or improves how future algorithms are designed.** Each entry identifies the evidence the agent receives and the decision it can change. The four tables contain **23 distinct papers across 28 entries**. Each repeated entry illustrates a different decision.
 
