@@ -26,18 +26,9 @@ This survey covers three roles of LLM agents in combinatorial optimization. **Mo
 
 ## Role-Capability Matrix
 
-| Agentic Mechanism | A. Modeler | B. Optimizer | C. Designer |
-| --- | --- | --- | --- |
-| **Planning** | [A1. Planning-Guided Model Construction](#a1-planning-guided-model-construction) | [B1. Planning-Guided Solution Search](#b1-planning-guided-solution-search) | [C1. Planning-Guided Algorithm Search](#c1-planning-guided-algorithm-search) |
-| **Tool Use** | [A2. Tool Use in Model Verification and Repair](#a2-tool-use-in-model-verification-and-repair) | [B2. Tool Use in Solver Orchestration](#b2-tool-use-in-solver-orchestration) | [C2. Tool Use in Algorithm Design](#c2-tool-use-in-algorithm-design) |
-| **Reflection** | Diagnosis and correction of modeling errors | Analysis of failed moves and search stagnation | Critique of design choices and code |
-| **Memory** | [A3. Memory-Augmented Modeling](#a3-memory-augmented-modeling) | Reuse of search history and operator rewards | Reuse of past programs and trial results |
-| **Self-Evolution** | Evolution of modeling skills and reformulation rules | — | [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution) |
-| **Collaboration** | Joint formulation and verification by agents | — | [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration) |
+![Role-capability matrix. Planning and tool use have dedicated subsections for all roles. Reflection supports all three. Memory has a dedicated subsection for Modeler and supports Optimizer and Designer. Self-evolution and collaboration support Modeler, have insufficient evidence for Optimizer, and have dedicated subsections for Designer.](figures/role-capability-symbols-v3.png)
 
-*Codes mark dedicated subsections. Other entries describe supporting mechanisms. A dash indicates insufficient evidence in this review.*
-
-[PDF](figures/role-capability-matrix.pdf) · [PNG](figures/role-capability-matrix.png) · [LaTeX](figures/role-capability-matrix.tex)
+[PNG](figures/role-capability-symbols-v3.png) · [SVG](figures/role-capability-symbols-v3.svg) · [Markdown](figures/role-capability-symbols-v3.md) · Detailed matrix ([PDF](figures/role-capability-matrix.pdf), [PNG](figures/role-capability-matrix.png), [LaTeX](figures/role-capability-matrix.tex))
 
 ## Research Timelines
 
