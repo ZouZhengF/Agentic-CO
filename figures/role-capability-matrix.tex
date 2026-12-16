@@ -1,0 +1,23 @@
+% Requires booktabs, array and tabularx
+\begin{table*}[t]
+\centering
+\caption{Agentic mechanisms across roles in combinatorial optimization}
+\label{tab:role-capability}
+\small
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l*{3}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+\textbf{Mechanism} & \textbf{A. Modeler} & \textbf{B. Optimizer} & \textbf{C. Designer}\\
+\midrule
+\textbf{Planning} & \textbf{A1.} Planning-Guided Model Construction & \textbf{B1.} Planning-Guided Solution Search & \textbf{C1.} Planning-Guided Algorithm Search\\
+\textbf{Tool Use} & \textbf{A2.} Tool Use in Model Verification and Repair & \textbf{B2.} Tool Use in Solver Orchestration & \textbf{C2.} Tool Use in Algorithm Design\\
+\textbf{Reflection} & Diagnosis and correction of modeling errors & Analysis of failed moves and search stagnation & Critique of design choices and code\\
+\textbf{Memory} & \textbf{A3.} Memory-Augmented Modeling & Reuse of search history and operator rewards & Reuse of past programs and trial results\\
+\textbf{Self-Evolution} & Evolution of modeling skills and reformulation rules & --- & \textbf{C3.} Skill and Harness Evolution\\
+\textbf{Collaboration} & Joint formulation and verification by agents & --- & \textbf{C4.} Multi-Agent Collaboration\\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\parbox{\textwidth}{\footnotesize Codes mark dedicated subsections. Other entries describe supporting mechanisms. A dash indicates insufficient evidence in this review.}
+\end{table*}

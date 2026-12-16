@@ -10,6 +10,7 @@ This survey covers three roles of LLM agents in combinatorial optimization. **Mo
 
 ## Contents
 
+- **[Role–Capability Matrix](#role-capability-matrix)**
 - **[A. Agent as Modeler](#a-agent-as-modeler)**
   - [A1. Planning-Guided Model Construction](#a1-planning-guided-model-construction)
   - [A2. Tool Use in Model Verification and Repair](#a2-tool-use-in-model-verification-and-repair)
@@ -22,6 +23,21 @@ This survey covers three roles of LLM agents in combinatorial optimization. **Mo
   - [C2. Tool Use in Algorithm Design](#c2-tool-use-in-algorithm-design)
   - [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution)
   - [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration)
+
+## Role-Capability Matrix
+
+| Agentic Mechanism | A. Modeler | B. Optimizer | C. Designer |
+| --- | --- | --- | --- |
+| **Planning** | [A1. Planning-Guided Model Construction](#a1-planning-guided-model-construction) | [B1. Planning-Guided Solution Search](#b1-planning-guided-solution-search) | [C1. Planning-Guided Algorithm Search](#c1-planning-guided-algorithm-search) |
+| **Tool Use** | [A2. Tool Use in Model Verification and Repair](#a2-tool-use-in-model-verification-and-repair) | [B2. Tool Use in Solver Orchestration](#b2-tool-use-in-solver-orchestration) | [C2. Tool Use in Algorithm Design](#c2-tool-use-in-algorithm-design) |
+| **Reflection** | Diagnosis and correction of modeling errors | Analysis of failed moves and search stagnation | Critique of design choices and code |
+| **Memory** | [A3. Memory-Augmented Modeling](#a3-memory-augmented-modeling) | Reuse of search history and operator rewards | Reuse of past programs and trial results |
+| **Self-Evolution** | Evolution of modeling skills and reformulation rules | — | [C3. Skill and Harness Evolution](#c3-skill-and-harness-evolution) |
+| **Collaboration** | Joint formulation and verification by agents | — | [C4. Multi-Agent Collaboration](#c4-multi-agent-collaboration) |
+
+*Codes mark dedicated subsections. Other entries describe supporting mechanisms. A dash indicates insufficient evidence in this review.*
+
+[PDF](figures/role-capability-matrix.pdf) · [PNG](figures/role-capability-matrix.png) · [LaTeX](figures/role-capability-matrix.tex)
 
 ## Research Timelines
 
